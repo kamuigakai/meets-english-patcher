@@ -232,14 +232,15 @@
 </main>
 
 <script>
-// ---- the pet: original pixel art (an egg, and the egg hatching a heart) ----
+// ---- the pet: original pixel art (an egg, then a heart when patched) ----
 const PIX = {
   egg:   ["......####......", ".....#....#.....", "....#......#....", "....#...p..#....", "...#...ppp..#...",
           "...#....p...#...", "..#..........#..", "..#.p.....pp.#..", "..#ppp...pppp#..", "..#.p.....pp.#..",
           "..#..........#..", "...#...pp...#...", "...#..pppp..#...", "....##....##....", "......####......", "................"],
-  hatch: ["....hh....hh....", "...hhhh..hhhh...", "...hhhhhhhhhh...", "....hhhhhhhh....", ".....hhhhhh.....",
-          "......hhhh......", ".......hh.......", "..#.#..#..#.#.#.", "..#..#.#.#..#.#.", "..#...#.#....#..",
-          "..#..........#..", "...#...pp...#...", "...#..pppp..#...", "....##....##....", "......####......", "................"],
+  // a plain heart ("_" = see-through gap between the two bumps)
+  heart: ["................", "................", "..####____####..", ".#hhhh#__#hhhh#.", "#hhhhhh##hhhhhh#",
+          "#hppphhhhhhhhhh#", "#hpphhhhhhhhhhh#", "#hhhhhhhhhhhhhh#", ".#hhhhhhhhhhhh#.", "..#hhhhhhhhhh#..",
+          "...#hhhhhhhh#...", "....#hhhhhh#....", ".....#hhhh#.....", "......#hh#......", ".......##.......", "................"],
 };
 const COL = { "#": "#7a3d68", p: "#ff8fcf", h: "#ff5fa8" };
 function draw(name) {
@@ -252,7 +253,7 @@ function draw(name) {
   document.getElementById("pet").innerHTML = s;
 }
 draw("egg");
-window.setPetState = s => { document.body.dataset.state = s; draw(s === "done" ? "hatch" : "egg"); };
+window.setPetState = s => { document.body.dataset.state = s; draw(s === "done" ? "heart" : "egg"); };
 
 const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd = (a, b) => a + Math.random() * (b - a);

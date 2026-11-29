@@ -737,8 +737,8 @@
   "jp_md5": "85ad86dc16a1d21ed4429c4649a65c74"
  },
  "429E84": {
-  "when": "always",
-  "note": "you did it! (overlay candidate)",
+  "when": "no_en",
+  "note": "you did it! (backup without an EN dump; official EXCELLENT!! used otherwise)",
   "ops": [
    {
     "clear": [
@@ -769,8 +769,8 @@
   "jp_md5": "244fea198d17af7aadda897cd81c2ca1"
  },
  "42A39C": {
-  "when": "always",
-  "note": "not quite! (overlay candidate)",
+  "when": "no_en",
+  "note": "not quite! (backup without an EN dump; official GOOD! used otherwise)",
   "ops": [
    {
     "clear": [
@@ -1364,8 +1364,8 @@
   "jp_md5": "e4f1344beaeaddb6fb96fec59e236862"
  },
  "42BAE4": {
-  "when": "always",
-  "note": "game hall start banner 'yooi...' (no English image exists: the official game has none)",
+  "when": "no_en",
+  "note": "game hall start banner 'yooi...' (backup without an EN dump; official READY… used otherwise)",
   "ops": [
    {
     "clear": [

@@ -209,15 +209,38 @@ def apply(rom, orig, recipes_path, fonts, have_en):
     return done
 
 
+def scan_all(d):
+    """build_text_patch.scan_images plus the images it steps over: with an odd colour count an
+    image's last 2 bytes are the next image's header (the game hall result banners 'やったね!',
+    'まだまだ〜', EN 'READY…'), so the next image starts 2 bytes before the computed end.
+    Sorted (offset, bytes, room); room = bytes that can be written without touching the next
+    image's header."""
+    from build_text_patch import scan_images
+    out = {o: b for o, b in scan_images(d)}
+    todo = list(out)
+    while todo:
+        o = todo.pop()
+        s = o + len(out[o]) - 2
+        if s not in out and d[s + 4:s + 8] == MAGIC and d[s + 3] == 0 and d[s] and d[s + 1] and d[s + 2]:
+            w, h, n = d[s], d[s + 1], d[s + 2]
+            out[s] = bytes(d[s:s + 8 + 2 * n + ((w * (4 if n <= 16 else 8) + 7) // 8) * h])
+            todo.append(s)
+    offs = sorted(out)
+    res = []
+    for i, o in enumerate(offs):
+        nxt = offs[i + 1] if i + 1 < len(offs) else o + len(out[o])
+        res.append((o, out[o], min(len(out[o]), nxt - o)))
+    return res
+
+
 def apply_by_md5(rom, orig, recipes_path, fonts, have_en, force=()):
     """Like apply(), for any ROM: each recipe runs on every image whose bytes
     match its jp_md5 (the same image sits at other offsets in other versions)."""
     import hashlib
-    from build_text_patch import scan_images
     rec = json.load(open(recipes_path, encoding="utf-8"))
     base = os.path.dirname(recipes_path)
     at = {}
-    for o, b in scan_images(orig):
+    for o, b, room in scan_all(orig):  # (overlapping last 2 bytes: unchanged pixels write back the same)
         at.setdefault(hashlib.md5(b).hexdigest(), []).append(o)
     done = 0
     for key, r in rec.items():

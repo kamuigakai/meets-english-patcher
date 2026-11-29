@@ -335,22 +335,23 @@ for _k, _v in LAYOUT_TWEAKS.items():
     CODE_TWEAKS.setdefault(_k, []).extend(_v)
 # Friends book page as in the official English On: the relation strip is the official 122x16
 # banner at the top (was a 16x122 vertical kana strip, images_fairy.tsv; also placed so on the
-# friend list screen that uses the same strips), name from x 7 at y 0x14 below it (was x 0x18:
-# ~10 letters; now 12 fit), gender sign y 0x2F, '?'/pet picture y 0x43. Only with an English dump
+# friend list screen that uses the same strips), name from x 7 at y 0x16 below it (EN 0x14 for its big font; was x 0x18:
+# ~10 letters), gender sign y 0x2F, '?'/pet picture y 0x43. Unlike EN, the name is in the small
+# font (user's call 2026-11-28: 13-letter names fit; EN's big font clips the 13th). Only with an English dump
 # (without one the Japanese strips and layout stay). Sites: work/en_pics/sites2.py.
 BOOK_TWEAKS = {
     # fairy
-    "2e5752dced10ea2a": [(0x15B940, "0823", "0c23", "en"), (0x15B94C, "0822", "1422", "en"), (0x15B94E, "1821", "0721", "en"), (0x15B96E, "2022", "2f22", "en"), (0x15B976, "4832", "3932", "en"), (0x15BA48, "4022", "0a22", "en"), (0x15BA50, "343a", "3632", "en"), (0x15BA5A, "2432", "103a", "en"), (0x15BB12, "3c22", "4322", "en"), (0x15E134, "4021", "0a21", "en"), (0x15E13C, "0c20", "4020", "en")],
+    "2e5752dced10ea2a": [(0x15B940, "0823", "0c23", "en"), (0x15B944, "0023", "0123", "en"), (0x15B94A, "1033", "0f33", "en"), (0x15B94C, "0822", "1622", "en"), (0x15B94E, "1821", "0721", "en"), (0x15B96E, "2022", "2f22", "en"), (0x15B976, "4832", "3932", "en"), (0x15BA48, "4022", "0a22", "en"), (0x15BA50, "343a", "3632", "en"), (0x15BA5A, "2432", "103a", "en"), (0x15BB12, "3c22", "4322", "en"), (0x15E134, "4021", "0a21", "en"), (0x15E13C, "0c20", "4020", "en")],
     # magic
-    "42d108cd78626fb3": [(0x15D384, "0823", "0c23", "en"), (0x15D390, "0822", "1422", "en"), (0x15D392, "1821", "0721", "en"), (0x15D3B2, "2022", "2f22", "en"), (0x15D3BA, "4832", "3932", "en"), (0x15D48C, "4022", "0a22", "en"), (0x15D494, "343a", "3632", "en"), (0x15D49E, "2432", "103a", "en"), (0x15D556, "3c22", "4322", "en"), (0x15FB78, "4021", "0a21", "en"), (0x15FB80, "0c20", "4020", "en")],
+    "42d108cd78626fb3": [(0x15D384, "0823", "0c23", "en"), (0x15D388, "0023", "0123", "en"), (0x15D38E, "1033", "0f33", "en"), (0x15D390, "0822", "1622", "en"), (0x15D392, "1821", "0721", "en"), (0x15D3B2, "2022", "2f22", "en"), (0x15D3BA, "4832", "3932", "en"), (0x15D48C, "4022", "0a22", "en"), (0x15D494, "343a", "3632", "en"), (0x15D49E, "2432", "103a", "en"), (0x15D556, "3c22", "4322", "en"), (0x15FB78, "4021", "0a21", "en"), (0x15FB80, "0c20", "4020", "en")],
     # fantasy
-    "05b68a753195b860": [(0x1638BA, "0823", "0c23", "en"), (0x1638C6, "0822", "1422", "en"), (0x1638C8, "1821", "0721", "en"), (0x1638E8, "2023", "2f23", "en"), (0x163A62, "4022", "0a22", "en"), (0x163A6A, "0c20", "4020", "en"), (0x163B2A, "3c21", "4321", "en"), (0x166188, "4021", "0a21", "en"), (0x166190, "0c20", "4020", "en")],
+    "05b68a753195b860": [(0x1638BA, "0823", "0c23", "en"), (0x1638BE, "0023", "0123", "en"), (0x1638C4, "1033", "0f33", "en"), (0x1638C6, "0822", "1622", "en"), (0x1638C8, "1821", "0721", "en"), (0x1638E8, "2023", "2f23", "en"), (0x163A62, "4022", "0a22", "en"), (0x163A6A, "0c20", "4020", "en"), (0x163B2A, "3c21", "4321", "en"), (0x166188, "4021", "0a21", "en"), (0x166190, "0c20", "4020", "en")],
     # pastel
-    "7eef9d94f70e0029": [(0x16A638, "0823", "0c23", "en"), (0x16A644, "0822", "1422", "en"), (0x16A646, "1821", "0721", "en"), (0x16A666, "2022", "2f22", "en"), (0x16A66E, "4832", "3932", "en"), (0x16A740, "4022", "0a22", "en"), (0x16A748, "343a", "3632", "en"), (0x16A752, "2432", "103a", "en"), (0x16A80A, "3c22", "4322", "en"), (0x16CEA4, "4021", "0a21", "en"), (0x16CEAC, "0c20", "4020", "en")],
+    "7eef9d94f70e0029": [(0x16A638, "0823", "0c23", "en"), (0x16A63C, "0023", "0123", "en"), (0x16A642, "1033", "0f33", "en"), (0x16A644, "0822", "1622", "en"), (0x16A646, "1821", "0721", "en"), (0x16A666, "2022", "2f22", "en"), (0x16A66E, "4832", "3932", "en"), (0x16A740, "4022", "0a22", "en"), (0x16A748, "343a", "3632", "en"), (0x16A752, "2432", "103a", "en"), (0x16A80A, "3c22", "4322", "en"), (0x16CEA4, "4021", "0a21", "en"), (0x16CEAC, "0c20", "4020", "en")],
     # sanrio
-    "f797b001529a4ad7": [(0x15CD32, "0823", "0c23", "en"), (0x15CD3E, "0822", "1422", "en"), (0x15CD40, "1821", "0721", "en"), (0x15CD64, "2022", "2f22", "en"), (0x15CD6C, "4832", "3932", "en"), (0x15CE46, "4022", "0a22", "en"), (0x15CE4E, "343a", "3632", "en"), (0x15CE58, "2432", "103a", "en"), (0x15CF14, "3c22", "4322", "en"), (0x15F58C, "4021", "0a21", "en"), (0x15F594, "0c20", "4020", "en")],
+    "f797b001529a4ad7": [(0x15CD32, "0823", "0c23", "en"), (0x15CD36, "0023", "0123", "en"), (0x15CD3C, "1033", "0f33", "en"), (0x15CD3E, "0822", "1622", "en"), (0x15CD40, "1821", "0721", "en"), (0x15CD64, "2022", "2f22", "en"), (0x15CD6C, "4832", "3932", "en"), (0x15CE46, "4022", "0a22", "en"), (0x15CE4E, "343a", "3632", "en"), (0x15CE58, "2432", "103a", "en"), (0x15CF14, "3c22", "4322", "en"), (0x15F58C, "4021", "0a21", "en"), (0x15F594, "0c20", "4020", "en")],
     # sweets
-    "fe4fc0e6019ea5d1": [(0x161706, "0823", "0c23", "en"), (0x161712, "0822", "1422", "en"), (0x161714, "1821", "0721", "en"), (0x161734, "2022", "2f22", "en"), (0x16173C, "4832", "3932", "en"), (0x16180E, "4022", "0a22", "en"), (0x161816, "343a", "3632", "en"), (0x161820, "2432", "103a", "en"), (0x1618D8, "3c22", "4322", "en"), (0x163F74, "4021", "0a21", "en"), (0x163F7C, "0c20", "4020", "en")],
+    "fe4fc0e6019ea5d1": [(0x161706, "0823", "0c23", "en"), (0x16170A, "0023", "0123", "en"), (0x161710, "1033", "0f33", "en"), (0x161712, "0822", "1622", "en"), (0x161714, "1821", "0721", "en"), (0x161734, "2022", "2f22", "en"), (0x16173C, "4832", "3932", "en"), (0x16180E, "4022", "0a22", "en"), (0x161816, "343a", "3632", "en"), (0x161820, "2432", "103a", "en"), (0x1618D8, "3c22", "4322", "en"), (0x163F74, "4021", "0a21", "en"), (0x163F7C, "0c20", "4020", "en")],
 }
 for _k, _v in BOOK_TWEAKS.items():
     CODE_TWEAKS.setdefault(_k, []).extend(_v)
@@ -374,10 +375,13 @@ def apply_images(rom, orig, en, free, p):
     found by content in both dumps."""
     if en is None:
         return free, set()
+    import image_recipes as IR
     jp_by_md5 = {}
-    for o, b in B.scan_images(orig):
-        jp_by_md5.setdefault(hashlib.md5(b).hexdigest(), []).append((o, len(b)))
-    en_by_md5 = {hashlib.md5(b).hexdigest(): b for o, b in B.scan_images(en)}
+    # scan_all also finds the images whose last 2 bytes are the next image's header (room = len - 2):
+    # those 2 bytes are left alone (the game reads the header there in both dumps)
+    for o, b, room in IR.scan_all(orig):
+        jp_by_md5.setdefault(hashlib.md5(b).hexdigest(), []).append((o, len(b), room))
+    en_by_md5 = {hashlib.md5(b).hexdigest(): b for o, b, room in IR.scan_all(en)}
     pairs = {}
     for f in sorted(glob.glob(os.path.join(TR, "images_*.tsv"))):
         for line in open(f, encoding="utf-8"):
@@ -389,12 +393,12 @@ def apply_images(rom, orig, en, free, p):
     fallback = set()
     for jm, emd in pairs.items():
         b = en_by_md5.get(emd)
-        for off, ln in jp_by_md5.get(jm, []):
+        for off, ln, room in jp_by_md5.get(jm, []):
             if b is None:
                 missing += 1
                 continue
             if len(b) <= ln:
-                rom[off:off + len(b)] = b
+                rom[off:off + min(len(b), room)] = b[:room]
                 done += 1
                 continue
             refs = []
