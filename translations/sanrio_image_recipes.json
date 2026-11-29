@@ -1425,5 +1425,259 @@
    }
   ],
   "jp_md5": "fdb3876e1baafb038eee824a58e4145f"
+ },
+ "44CB44": {
+  "note": "Fairy: zodiac card: Sagittarius (EN style: sign name only)",
+  "ops": [
+   {
+    "erase": [
+     0,
+     14,
+     128,
+     54
+    ],
+    "index": 5,
+    "fill": "grid"
+   },
+   {
+    "text": "SAGITTARIUS",
+    "box": [
+     6,
+     35,
+     120,
+     14
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "afa6c9daff0ec8dc78c17329ce0c9007"
+ },
+ "461C30": {
+  "note": "Fantasy: zodiac card: Sagittarius",
+  "ops": [
+   {
+    "erase": [
+     0,
+     14,
+     128,
+     54
+    ],
+    "index": 5,
+    "fill": "grid"
+   },
+   {
+    "text": "SAGITTARIUS",
+    "box": [
+     8,
+     35,
+     120,
+     14
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "c75975d10a03d61e9d48e637bbbe6ce5"
+ },
+ "44FC74": {
+  "note": "Pastel: zodiac card: Pisces",
+  "ops": [
+   {
+    "erase": [
+     0,
+     14,
+     128,
+     54
+    ],
+    "index": 5,
+    "fill": "grid"
+   },
+   {
+    "text": "PISCES",
+    "box": [
+     8,
+     35,
+     120,
+     14
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "954a69f765c339d004b8c3d86b748b08"
+ },
+ "45CAB0": {
+  "note": "Sweets: zodiac card: Gemini",
+  "ops": [
+   {
+    "erase": [
+     0,
+     14,
+     128,
+     54
+    ],
+    "index": 5,
+    "fill": "grid"
+   },
+   {
+    "text": "GEMINI",
+    "box": [
+     8,
+     35,
+     120,
+     14
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "77f297b0898b87c51138476e8b763a43"
+ },
+ "3CBDF0": {
+  "note": "Sweets: Sweets thank-you card (official EN wording 'Thanks, always!')",
+  "ops": [
+   {
+    "erase": [
+     10,
+     15,
+     97,
+     24
+    ],
+    "index": [
+     3,
+     4,
+     6,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "with": 7
+   },
+   {
+    "erase": [
+     16,
+     39,
+     82,
+     10
+    ],
+    "index": [
+     3,
+     4,
+     6,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "with": 7
+   },
+   {
+    "erase": [
+     10,
+     49,
+     97,
+     30
+    ],
+    "index": [
+     3,
+     4,
+     6,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "with": 7
+   },
+   {
+    "text": "THANKS,/ALWAYS!",
+    "box": [
+     10,
+     18,
+     98,
+     60
+    ],
+    "index": [
+     4,
+     8,
+     11,
+     3,
+     12,
+     5
+    ],
+    "outline": 1,
+    "font": "big"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "bf7924a4132bef578e9e483cd8403402"
+ },
+ "40ED9C": {
+  "note": "Sweets: Sweets: Dolce Town sign on a cloud",
+  "ops": [
+   {
+    "erase": [
+     1,
+     7,
+     54,
+     12
+    ],
+    "index": 3,
+    "with": 2
+   },
+   {
+    "text": "DOLCE",
+    "box": [
+     2,
+     8,
+     52,
+     10
+    ],
+    "index": 3,
+    "font": "small"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "ea94c5c271d33c571843e0c94417475b"
+ },
+ "39A87C": {
+  "note": "Gudetama phrase strip 'don't wanna!'",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     60,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "NOPE!",
+    "box": [
+     0,
+     0,
+     60,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "07282b96d262918075b4c551feccb76a"
  }
 }

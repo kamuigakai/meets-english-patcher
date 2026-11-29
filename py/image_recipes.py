@@ -11,7 +11,8 @@ Recipe file (translations/sanrio_image_recipes.json):
                {"text": "LINE/LINE", "box": [x, y, w, h], "index": i,
                 "outline": j (optional), "font": "big"|"small", "align": "center"|"left",
                 "adv": letter spacing in px (optional, default = the font's)},
-               {"erase": [x, y, w, h], "index": i or [i, ...], "from_row": r | "with": i},
+               {"erase": [x, y, w, h], "index": i or [i, ...], "from_row": r | "with": i
+                | "fill": "grid" (text over a grid/checkerboard: lines and cells rebuilt)},
                {"line": [x0, y0, x1, y1], "index": i, "width": px},
                {"overlay": "file.png", "at": [x, y]} ] } }
 "always" = no official English exists (Sanrio-only), "no_en" = only when no
@@ -166,6 +167,50 @@ def apply_one(rom, orig, key, r, base, fonts=None, off=None):
             x, y, w, h = op["erase"]
             ids = op["index"] if isinstance(op["index"], list) else [op["index"]]
             src = op.get("from_row", 0)
+            if op.get("fill") == "grid":
+                # text over a grid / checkerboard: rows and columns that are (nearly) one colour
+                # outside the text (within the erase box) are grid lines and give that colour; any
+                # other text pixel takes the nearest clean pixel of its own cell (searching
+                # up/down/left/right, not across lines)
+                from collections import Counter
+                W, H = img["w"], img["h"]
+                mask = {(xx, yy) for yy in range(max(y, 0), min(y + h, H))
+                        for xx in range(max(x, 0), min(x + w, W)) if img["px"][yy][xx] in ids}
+
+                def line(cells):
+                    c = Counter(img["px"][b][a] for a, b in cells if (a, b) not in mask)
+                    if c:
+                        v, n = c.most_common(1)[0]
+                        if n >= 0.85 * sum(c.values()):
+                            return v
+                    return None
+                lrow = {yy: line([(xx, yy) for xx in range(max(x, 0), min(x + w, W))]) for yy in range(H)}
+                lcol = {xx: line([(xx, yy) for yy in range(max(y, 0), min(y + h, H))]) for xx in range(W)}
+                new = {}
+                for xx, yy in mask:
+                    if lrow[yy] is not None:
+                        new[xx, yy] = lrow[yy]
+                        continue
+                    if lcol[xx] is not None:
+                        new[xx, yy] = lcol[xx]
+                        continue
+                    best = None
+                    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                        k = 1
+                        while 0 <= xx + k * dx < W and 0 <= yy + k * dy < H:
+                            a, b = xx + k * dx, yy + k * dy
+                            if lrow[b] is not None or lcol[a] is not None:
+                                break
+                            if (a, b) not in mask:
+                                if best is None or k < best[0]:
+                                    best = (k, img["px"][b][a])
+                                break
+                            k += 1
+                    if best:
+                        new[xx, yy] = best[1]
+                for (xx, yy), v in new.items():
+                    img["px"][yy][xx] = v
+                continue
             for yy in range(y, y + h):
                 for xx in range(x, x + w):
                     if 0 <= xx < img["w"] and 0 <= yy < img["h"] and img["px"][yy][xx] in ids:
@@ -240,13 +285,16 @@ def apply_by_md5(rom, orig, recipes_path, fonts, have_en, force=()):
     rec = json.load(open(recipes_path, encoding="utf-8"))
     base = os.path.dirname(recipes_path)
     at = {}
-    for o, b, room in scan_all(orig):  # (overlapping last 2 bytes: unchanged pixels write back the same)
-        at.setdefault(hashlib.md5(b).hexdigest(), []).append(o)
+    for o, b, room in scan_all(orig):
+        at.setdefault(hashlib.md5(b).hexdigest(), []).append((o, len(b), room))
     done = 0
     for key, r in rec.items():
         if key.startswith("_") or (r.get("when") == "no_en" and have_en and r.get("jp_md5") not in force):
             continue
-        for off in at.get(r.get("jp_md5"), []):
+        for off, ln, room in at.get(r.get("jp_md5"), []):
+            # an image whose last 2 bytes are the next image's header: keep those 2 bytes as they are
+            keep = bytes(rom[off + room:off + ln])
             apply_one(rom, orig, key, r, base, fonts, off)
+            rom[off + room:off + ln] = keep
             done += 1
     return done
