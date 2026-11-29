@@ -68,7 +68,8 @@ def profile(rom):
     code = (segs[0][0], segs[0][0] + segs[0][2])
     p = {"segs": segs}
     for name, (w, h, n) in {"hira_b": (12, 14, 80), "punct_b": (12, 14, 28), "latin_b": (12, 14, 26),
-                            "hira_s": (8, 9, 80), "punct_s": (8, 9, 28), "latin_s": (8, 9, 26)}.items():
+                            "hira_s": (8, 9, 80), "punct_s": (8, 9, 28), "latin_s": (8, 9, 26),
+                            "kata_b": (12, 14, 81), "kata_s": (8, 9, 81)}.items():
         c = sheet_at(rom, w, h, n, code)
         if len(c) != 1:
             sys.exit("font sheet %s not found (%d candidates): not a JP Meets dump?" % (name, len(c)))
@@ -131,7 +132,8 @@ SKIP = re.compile(r"ダミー|さくじょ|D\[FB\]|^\[")
 # same text in other versions is used the same way); as jp_key fingerprints
 INTERIOR = {"aff0c417fcfaf6e8", "d7aaa10d335263dd", "4173e237886c3e8b", "b0699e5e3db305b9", "35206e78999e3d52",
             "89db3626278c351f", "e85587b1264f69e6", "93152d314b905b43", "0f74b8e91d3ebddd", "70851a939cbed39e",
-            "56377d14d4ef532a"}  # 'の' (tail of 'アプリとの'): after the owner's name on the status page
+            "56377d14d4ef532a",  # 'の' (tail of 'アプリとの'): after the owner's name on the status page
+            "91714b00e5a3169d"}  # 'こ' (tail of 'れいぞうこ'): Sanrio mushroom quiz counter after the number
 
 
 ITEM_FIELD = 20  # bytes: 9 letters + end marker
@@ -200,6 +202,12 @@ def main():
     B.put_sheet(rom, p["latin_s"], 8, ls[:26])
     B.put_sheet(rom, p["punct_b"], 10, pb[:28])
     B.put_sheet(rom, p["punct_s"], 8, ps[:28])
+    if NAME_COMBOS:
+        # the katakana sheets (codes 77-C7, unused by our English) hold the picker's letter combos
+        import backup_font
+        B.put_sheet(rom, p["kata_b"], 10, backup_font.combo_cells(True) + [bytes(70)] * (81 - len(backup_font.COMBOS)))
+        B.put_sheet(rom, p["kata_s"], 8, backup_font.combo_cells(False) + [bytes(36)] * (81 - len(backup_font.COMBOS)))
+        B.COMBO_CODES = {c: 0x77 + i for i, c in enumerate(backup_font.COMBOS)}  # '{KA}' in the English
     for name, (off, old, new) in p["sites"].items():
         rom[off:off + len(new) // 2] = bytes.fromhex(new)
 
@@ -289,6 +297,10 @@ def main():
     fonts = {"big": IR.Font(lb, db, pb, 10, 14, 10, B.PUNCT_CELLS), "small": IR.Font(ls, ds, ps, 8, 9, 9, B.PUNCT_CELLS)}
     n = IR.apply_by_md5(rom, orig, rec_path, fonts, en is not None, force=fallback)
     print("image recipes: %d applied" % n)
+    rows = apply_picker(rom, orig)
+    print("name picker: %s, name suffix copies: %d" % ("%d English rows" % rows if rows else "NOT FOUND",
+                                                       apply_suffix_copies(rom, orig, refs_of, tm)))
+    print("family photo copy: %d" % apply_family_copy(rom, orig, refs_of))
     n = apply_code_tweaks(rom, orig, en is not None)
     if n:
         print("gameplay tweaks: %d applied" % n)
@@ -355,6 +367,116 @@ BOOK_TWEAKS = {
 }
 for _k, _v in BOOK_TWEAKS.items():
     CODE_TWEAKS.setdefault(_k, []).extend(_v)
+
+
+# Name picker (owner name, baby name): the JP firmware cycles 25 rows (10 hiragana rows with
+# small/voiced variants, symbols, icons, 10 katakana rows, digits, A-Z, the end row), each a
+# 0x04xx string ended by FFFE 0000, through 25 pointer literals (one per row, in a pool the
+# row function reads with 'ldr r4,[pc]' stubs) and a row count set by 'movs r1,#0x19;
+# movs r3,#0x38'. English picker: our rows below (in our code set, like all translated text)
+# written over the hiragana rows, the first pointers aimed at them, the end row kept last.
+PICKER_ROWS = ["ABCDEFG", "HIJKLMN", "OPQRSTU", "VWXYZ", "01234", "56789", "!?-.'&~", "♥♪★☼@"]
+PICKER_ROW0 = "04010402040304040405046c042f0430043104320433046cfffe"  # あいうえお_ぁぃぅぇぉ_
+# Letter combos (backup_font.COMBO_ROWS: KA, MA, TH, ...) as extra picker rows. A toy without this
+# patch shows them as katakana (linking, a friend's book), an English toy as odd characters.
+NAME_COMBOS = os.environ.get("TG18_COMBOS", "1") != "0"
+# The baby-name check screen shows the name without the TCHI suffix (see apply_suffix_copies).
+CHECK_NAME_ONLY = os.environ.get("TG18_CHECK_NAME_ONLY", "1") != "0"
+
+
+def apply_picker(rom, orig):
+    a = orig.find(bytes.fromhex(PICKER_ROW0), 0x100000, 0x1E0000)
+    if a < 0 or orig.find(bytes.fromhex(PICKER_ROW0), a + 1, 0x1E0000) >= 0:
+        return 0
+    lit = orig.find(struct.pack("<I", 0x20000000 + a), 0x100000, 0x1E0000)
+    cnt = orig.find(bytes.fromhex("19213823"), lit, lit + 0x2000)
+    if lit < 0 or cnt < 0:
+        return 0
+    ptrs = [struct.unpack_from("<I", orig, lit + 4 * k)[0] - 0x20000000 for k in range(25)]
+    if not all(a <= p < 0x1E0000 and orig[p] == 4 for p in ptrs) or orig[ptrs[24]:ptrs[24] + 2] != b"\x04\xfe":
+        return 0
+    at, end = a, ptrs[10]  # hiragana rows region (up to the symbols row)
+    for k, row in enumerate(PICKER_ROWS):
+        e = b"".join(struct.pack(">H", 0x400 + B.CHAR_OF[c]) for c in row) + b"\x04\x6c\xff\xfe\0\0"
+        assert at + len(e) <= end
+        rom[at:at + len(e)] = e
+        struct.pack_into("<I", rom, lit + 4 * k, 0x20000000 + at)
+        at = (at + len(e) + 3) & ~3
+    rows = len(PICKER_ROWS)
+    if NAME_COMBOS:
+        # letter-combo rows (one cell = two letters, codes 77.. = the katakana sheets, see main),
+        # pages of 5 split by a blank like the game's kana rows; written over the old symbol /
+        # katakana / digit / A-Z rows (nothing else points there; only if nothing was placed there)
+        import backup_font
+        at, end = ptrs[10], ptrs[24]
+        if rom[at:end] == orig[at:end]:
+            code = {c: 0x77 + i for i, c in enumerate(backup_font.COMBOS)}
+            for row in backup_font.COMBO_ROWS:
+                e = b"".join(struct.pack(">H", 0x400 + code[c]) + (b"\x04\x6c" if i % 5 == 4 else b"")
+                             for i, c in enumerate(row))
+                e += (b"" if e.endswith(b"\x04\x6c") else b"\x04\x6c") + b"\xff\xfe\0\0"
+                assert at + len(e) <= end
+                rom[at:at + len(e)] = e
+                struct.pack_into("<I", rom, lit + 4 * rows, 0x20000000 + at)
+                at = (at + len(e) + 3) & ~3
+                rows += 1
+    struct.pack_into("<I", rom, lit + 4 * rows, 0x20000000 + ptrs[24])
+    rom[cnt] = rows + 1
+    return rows
+
+
+def apply_suffix_copies(rom, orig, refs_of, tm):
+    """The 'っち' after a pet's name is appended by copying 5 bytes (2 letters + 1 end byte)
+    into a zeroed 25/24/20-byte buffer after the (max 5-letter) name; English 'TCHI' needs 9
+    (as in the English On: movs r2,#9). Patched at every 'movs r2,#5; ldr r1,=っち'."""
+    n = 0
+    sites = []
+    for a, t, c in strings(orig, 0x100000, 0x1E0000):
+        if t != "っち" or len(tm.get(jp_key(t), [""])[0]) != 4:
+            continue
+        for lit, k in refs_of.get(a, []):
+            for i in range(lit - 1020, lit, 2):
+                h = struct.unpack_from("<H", orig, i)[0]
+                if h >> 8 == 0x49 and ((i + 4) & ~3) + (h & 0xFF) * 4 == lit and orig[i - 2:i] == b"\x05\x22":
+                    rom[i - 2] = 9
+                    n += 1
+                    sites.append(i)
+    # The baby-name check screen draws the first 6 + 2 letters of name + suffix as sprites 13 px
+    # apart from an 8-slot table, so a 5-6 letter name shows 'BANANATC' (10 sprites would not fit
+    # the screen and would overrun the table). CHECK_NAME_ONLY: that screen copies no suffix
+    # (movs r2,#0) and shows the name alone ('BANANA'). Its copy is the second of the two sites
+    # 0x1A apart in the naming code (all six versions; the first one is another branch, unchanged;
+    # checked on Sanrio: 5- and 6-cell names; the family photo caption keeps TCHI).
+    if CHECK_NAME_ONLY:
+        for i in sites:
+            if i - 0x1A in sites:
+                rom[i - 2] = 0
+    return n
+
+
+FAMILY_KEY = "6cde1262dfba7d11"  # jp_key of the photo caption word (FAMILY, 5 kana)
+FAMILY_COPY = ("2a0003cb03c2198811809b789370", "2a0003cb03c219681160" "9b889380")
+
+
+def apply_family_copy(rom, orig, refs_of):
+    """Family photo, 2nd line: the game copies the caption word with 11 bytes (5 letters + end byte)
+    over the name buffer (18 bytes zeroed). 'FAMILY' needs 14: the inline copy (ldm/stm 8,
+    ldrh/strh 2, ldrb/strb 1) becomes ldm/stm 8, ldr/str 4, ldrh/strh 2 (same 12 bytes of code;
+    the ldr needs the string 4-aligned: the moved strings are). Found at 'ldr r3,=<that word>'."""
+    old, new = (bytes.fromhex(h) for h in FAMILY_COPY)
+    n = 0
+    for a, t, c in strings(orig, 0x100000, 0x1E0000):
+        if jp_key(t) != FAMILY_KEY:
+            continue
+        for lit, k in refs_of.get(a, []):
+            if k or struct.unpack_from("<I", rom, lit)[0] % 4:
+                continue
+            for i in range(lit - 1020, lit, 2):
+                h = struct.unpack_from("<H", orig, i)[0]
+                if h >> 8 == 0x4B and ((i + 4) & ~3) + (h & 0xFF) * 4 == lit and orig[i + 2:i + 2 + len(old)] == old:
+                    rom[i + 2:i + 2 + len(new)] = new
+                    n += 1
+    return n
 
 
 def apply_code_tweaks(rom, orig, have_en=True):

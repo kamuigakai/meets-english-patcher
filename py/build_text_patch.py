@@ -137,8 +137,15 @@ def put_sheet(rom, h, w, new_cells, keep_count=True):
     rom[h + 10:h + 10 + len(data)] = data
 
 
+# letter-combo cells: '{KA}' in the English = ONE cell drawn with two condensed letters
+# (backup_font.COMBOS). pair -> code, set by tg18_patch when its katakana sheets hold the
+# combos; None = a '{KA}' is spelled out as the two plain letters.
+COMBO_CODES = None
+
+
 def encode(text):
-    """English -> codes. '/' = new line, '[XX]' = raw code 0x04XX (icons etc.)."""
+    """English -> codes. '/' = new line, '[XX]' = raw code 0x04XX (icons etc.), '{KA}' = a
+    letter combo (see COMBO_CODES)."""
     out = b""
     i = 0
     while i < len(text):
@@ -147,6 +154,14 @@ def encode(text):
         if ch == "[" and text[i + 2:i + 3] == "]":
             out += bytes([4, int(text[i:i + 2], 16)])
             i += 3
+            continue
+        if ch == "{" and text[i + 2:i + 3] == "}":
+            import backup_font
+            pair = text[i:i + 2].upper()
+            if pair not in backup_font.COMBOS:
+                raise ValueError("no letter combo %r" % pair)
+            i += 3
+            out += bytes([4, COMBO_CODES[pair]]) if COMBO_CODES else encode(pair)[:-2]
             continue
         if ch == "/":
             out += b"\x04\xff"

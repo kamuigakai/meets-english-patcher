@@ -1315,6 +1315,77 @@ def sheets():
             [small(c) for c in L], [small(c) for c in D], [small(c) for c in PUNCT_ORDER])
 
 
+# Letter combos for the name picker: ONE character cell drawn with two condensed letters (names
+# hold 6 cells, so MA·ME·TCHI fits). Our own pixels, used with either font (official or backup).
+# Big letters are drawn 6 rows high and doubled (12 rows = cell rows 2..13), small ones 8 rows
+# (cell rows 1..8); a combo is its two letters 1 px apart, centred in the letters' ink width
+# (big 9 px, small 7 px), so the normal letter gap stays.
+COMBO_BIG = {
+    "A": ".X.|X.X|X.X|XXX|X.X|X.X", "E": "XXX|X..|XX.|X..|X..|XXX", "I": "XXX|.X.|.X.|.X.|.X.|XXX",
+    "O": "XXX|X.X|X.X|X.X|X.X|XXX", "U": "X.X|X.X|X.X|X.X|X.X|XXX", "T": "XXX|.X.|.X.|.X.|.X.|.X.",
+    "Y": "X.X|X.X|.X.|.X.|.X.|.X.",
+    "B": "XXX.|X..X|XXX.|X..X|X..X|XXX.", "C": ".XXX|X...|X...|X...|X...|.XXX",
+    "F": "XXXX|X...|XXX.|X...|X...|X...", "H": "X..X|X..X|XXXX|X..X|X..X|X..X",
+    "K": "X..X|X.X.|XX..|X.X.|X..X|X..X", "L": "X...|X...|X...|X...|X...|XXXX",
+    "N": "X..X|XX.X|XX.X|X.XX|X.XX|X..X", "P": "XXX.|X..X|X..X|XXX.|X...|X...",
+    "R": "XXX.|X..X|X..X|XXX.|X.X.|X..X", "S": ".XXX|X...|.XX.|...X|...X|XXX.",
+    "M": "X...X|XX.XX|X.X.X|X...X|X...X|X...X", "W": "X...X|X...X|X...X|X.X.X|XX.XX|X...X",
+}
+COMBO_SMALL = {
+    "A": ".X.|X.X|X.X|XXX|X.X|X.X|X.X|X.X", "B": "XX.|X.X|X.X|XX.|X.X|X.X|X.X|XX.",
+    "C": ".XX|X..|X..|X..|X..|X..|X..|.XX", "E": "XXX|X..|X..|XX.|X..|X..|X..|XXX",
+    "F": "XXX|X..|X..|XX.|X..|X..|X..|X..", "H": "X.X|X.X|X.X|XXX|X.X|X.X|X.X|X.X",
+    "I": "XXX|.X.|.X.|.X.|.X.|.X.|.X.|XXX", "K": "X.X|X.X|XX.|X..|XX.|X.X|X.X|X.X",
+    "L": "X..|X..|X..|X..|X..|X..|X..|XXX", "M": "X.X|XXX|XXX|X.X|X.X|X.X|X.X|X.X",
+    "N": "XX.|X.X|X.X|X.X|X.X|X.X|X.X|X.X", "O": "XXX|X.X|X.X|X.X|X.X|X.X|X.X|XXX",
+    "P": "XX.|X.X|X.X|XX.|X..|X..|X..|X..", "R": "XX.|X.X|X.X|XX.|X.X|X.X|X.X|X.X",
+    "S": ".XX|X..|X..|.X.|..X|..X|..X|XX.", "T": "XXX|.X.|.X.|.X.|.X.|.X.|.X.|.X.",
+    "U": "X.X|X.X|X.X|X.X|X.X|X.X|X.X|XXX", "W": "X.X|X.X|X.X|X.X|X.X|XXX|XXX|X.X",
+    "Y": "X.X|X.X|X.X|.X.|.X.|.X.|.X.|.X.",
+}
+# picker rows (in this order after the A-Z / digit / symbol rows); the combos' codes follow the list
+COMBO_ROWS = [["KA", "KI", "KU", "KE", "KO", "SA", "SU", "SE", "SO"],
+              ["TA", "TE", "TO", "NA", "NI", "NU", "NE", "NO"],
+              ["HA", "HI", "FU", "HE", "HO", "MA", "MI", "MU", "ME", "MO"],
+              ["YA", "YU", "YO", "RA", "RI", "RU", "RE", "RO", "WA"],
+              ["PA", "PI", "PU", "PE", "PO", "BA", "BI", "BU", "BE", "BO"],
+              ["TH", "CH", "SH", "ST", "LL", "EE", "OO"],
+              ["AN", "EN", "IN", "ON", "AR", "ER", "OR", "IE", "EY"]]
+COMBOS = [c for row in COMBO_ROWS for c in row]
+
+
+def combo_grid(pair, big_font):
+    """The combo as rows of 0/1 in its cell (big 10x14, small 8x9)."""
+    art = COMBO_BIG if big_font else COMBO_SMALL
+    w, h, top, ink = (10, 14, 2, 9) if big_font else (8, 9, 1, 7)
+    letters = [art[c].split("|") for c in pair]
+    width = sum(len(g[0]) for g in letters) + len(letters) - 1
+    assert width <= ink, pair
+    grid = [[0] * w for _ in range(h)]
+    x = (ink - width) // 2
+    for g in letters:
+        for y, r in enumerate(g):
+            for yy in ((top + 2 * y, top + 2 * y + 1) if big_font else (top + y,)):
+                for dx, c in enumerate(r):
+                    if c == "X":
+                        grid[yy][x + dx] = 1
+        x += len(g[0]) + 1
+    return grid
+
+
+def combo_cells(big_font, ink=1):
+    """4 bpp cells (low nibble first) of every combo, in COMBOS order; ink = the colour index
+    the font's own letters use."""
+    out = []
+    for pair in COMBOS:
+        b = bytearray()
+        for row in combo_grid(pair, big_font):
+            for x in range(0, len(row), 2):
+                b.append(row[x] * ink | (row[x + 1] * ink) << 4)
+        out.append(bytes(b))
+    return out
+
+
 if __name__ == "__main__":
     import sys
     from PIL import Image, ImageDraw

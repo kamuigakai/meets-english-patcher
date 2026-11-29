@@ -136,6 +136,14 @@ def apply_one(rom, orig, key, r, base, fonts=None, off=None):
     fonts = fonts or backup_fonts()
     off = int(key, 16) if off is None else off
     img = read(orig, off)
+    shift = next((op["px_shift"] for op in r.get("ops", []) if "px_shift" in op), 0)  # an op of its own (the release keeps ops whole)
+    if shift:
+        # the game draws this image from pixel data that starts 'px_shift' pixels before where the
+        # header says (e.g. the LINK menu 'meets' logo: drawn 4 px early, the last 4 columns of
+        # each row showing at the start of the next): ops work on the picture as the game shows it
+        w, flat = img["w"], [v for row in img["px"] for v in row]
+        shown = [0] * shift + flat[:-shift]
+        img["px"] = [shown[y * w:(y + 1) * w] for y in range(img["h"])]
     art = os.path.join(base, "sanrio_art", "%s.png" % key)
     if r.get("art", True) is not None and r.get("art_at") and os.path.exists(art):
         # a hand-polished overlay (tools/export_overlays.py): its own pixels
@@ -238,6 +246,10 @@ def apply_one(rom, orig, key, r, base, fonts=None, off=None):
                         continue
                     i = min(range(len(pal)), key=lambda k: sum((pal[k][j] - c[j]) ** 2 for j in range(3)))
                     put(img, ax + xx, ay + yy, i)
+    if shift:
+        w, shown = img["w"], [v for row in img["px"] for v in row]
+        flat = shown[shift:] + [0] * shift
+        img["px"] = [flat[y * w:(y + 1) * w] for y in range(img["h"])]
     write(rom, off, img)
 
 

@@ -1679,5 +1679,72 @@
   ],
   "when": "always",
   "jp_md5": "07282b96d262918075b4c551feccb76a"
+ },
+ "46F374": {
+  "note": "'meets' logo after TAMA in the LINK menu (same image in every JP version)",
+  "ops": [
+   {
+    "px_shift": 4
+   },
+   {
+    "clear": [
+     0,
+     0,
+     36,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "MEETS",
+    "box": [
+     0,
+     0,
+     36,
+     14
+    ],
+    "index": 1,
+    "font": "small",
+    "adv": 7
+   }
+  ],
+  "when": "always",
+  "jp_md5": "ad111b9cd342f635abbfa7b9baee8780"
+ },
+ "4763B0": {
+  "when": "no_en",
+  "note": "tama pet out sign (74x72 one, all six versions)",
+  "ops": [
+   {
+    "clear": [
+     2,
+     21,
+     61,
+     43
+    ],
+    "index": 1
+   },
+   {
+    "clear": [
+     2,
+     64,
+     60,
+     1
+    ],
+    "index": 1
+   },
+   {
+    "text": "I'M/OUT",
+    "box": [
+     2,
+     21,
+     60,
+     44
+    ],
+    "index": 2,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "8230b947a4a023e69148498d53774006"
  }
 }
