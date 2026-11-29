@@ -1,0 +1,65 @@
+"""Browser entry point (patcher.js): runs tg18_patch on /work/jp.bin
+(+ /work/en.bin) and returns (ok, messages)."""
+import contextlib
+import io
+import sys
+
+import hashlib
+
+import tg18_patch
+
+# sha1 of the first 1 MiB (the code) -> version name, for the bug-report button
+KNOWN = {
+    "2e5752dced10ea2a": "Fairy", "42d108cd78626fb3": "Magic", "05b68a753195b860": "Fantasy",
+    "7eef9d94f70e0029": "Pastel", "f797b001529a4ad7": "Sanrio", "fe4fc0e6019ea5d1": "Sweets",
+    "f48f0399fb91e64d": "Fairy", "ca9d62a1494a416c": "Magic", "96ad1f93bef557d8": "Wonder Garden",
+}
+
+
+def identify(path):
+    try:
+        with open(path, "rb") as f:
+            return KNOWN.get(hashlib.sha1(f.read(0x100000)).hexdigest()[:16], "Not sure")
+    except OSError:
+        return "None"
+
+
+def run(have_en):
+    sys.argv = ["tg18_patch.py", "/work/jp.bin", "/work/en.bin" if have_en else "-",
+                "/work/out.bin", "/work/out.tpatch"]
+    buf = io.StringIO()
+    ok = True
+    with contextlib.redirect_stdout(buf):
+        try:
+            tg18_patch.main()
+        except SystemExit as e:
+            ok = e.code in (None, 0)
+            if isinstance(e.code, str):
+                print(e.code)
+        except Exception as e:  # noqa: BLE001 - shown to the user
+            ok = False
+            print("Error: %s" % e)
+    return (ok, buf.getvalue() + ("\nDone." if ok else "\nNot patched."),
+            identify("/work/jp.bin"), identify("/work/en.bin") if have_en else "None")
+
+
+def update(have_en):
+    """Update my save: patch again (/work/out.bin), then rebuild /work/old.flash
+    for it into /work/new.flash (save_update.py)."""
+    import save_update
+    ok, text, jp_ver, en_ver = run(have_en)
+    if not ok:
+        return ok, text, jp_ver, en_ver
+    try:
+        with open("/work/jp.bin", "rb") as f:
+            jp = f.read()
+        with open("/work/out.bin", "rb") as f:
+            patched = f.read()
+        with open("/work/old.flash", "rb") as f:
+            old = f.read()
+        new, msg = save_update.update_save(jp, patched, old)
+    except save_update.SaveError as e:
+        return False, "Not updated: %s" % e, jp_ver, en_ver
+    with open("/work/new.flash", "wb") as f:
+        f.write(new)
+    return True, msg + "\nDone.", jp_ver, en_ver

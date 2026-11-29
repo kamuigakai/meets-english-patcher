@@ -1,0 +1,123 @@
+// Runs the Python patcher (py/tg18_patch.py) inside the browser with Pyodide.
+// The ROMs are read from the file pickers into Pyodide's in-memory file system;
+// nothing is sent anywhere.
+const log = document.getElementById("log");
+const out = document.getElementById("out");
+const go = document.getElementById("go");
+const ulog = document.getElementById("ulog");
+const uout = document.getElementById("uout");
+const ugo = document.getElementById("ugo");
+let py = null;
+
+function say(t) { log.textContent = t; }
+function pet(st) { if (window.setPetState) window.setPetState(st); }
+
+async function boot() {
+  py = await loadPyodide();
+  await py.loadPackage("pillow");
+  const files = await (await fetch("manifest.json")).json();
+  for (const f of files) {
+    const data = new Uint8Array(await (await fetch(f)).arrayBuffer());
+    const dir = "/patcher/" + f.split("/").slice(0, -1).join("/");
+    py.FS.mkdirTree(dir);
+    py.FS.writeFile("/patcher/" + f, data);
+  }
+  py.FS.mkdirTree("/work");
+  py.runPython("import sys; sys.path.insert(0, '/patcher/py'); import web_main");
+  go.disabled = false;
+  go.textContent = "Patch";
+  ugo.disabled = false;
+  ugo.textContent = "Update my save";
+  say("Ready! Pick your Japanese ROM, then press Patch.");
+  pet("ready");
+}
+
+async function readFile(input) {
+  const f = input.files[0];
+  return f ? { name: f.name, data: new Uint8Array(await f.arrayBuffer()) } : null;
+}
+
+go.onclick = async () => {
+  out.innerHTML = "";
+  const jp = await readFile(document.getElementById("jp"));
+  const en = await readFile(document.getElementById("en"));
+  if (!jp) { say("Pick your Japanese ROM first."); return; }
+  go.disabled = true;
+  say("Patching… (takes a few seconds)");
+  pet("busy");
+  await new Promise(r => setTimeout(r, 30)); // let the message show
+  for (const p of ["/work/jp.bin", "/work/en.bin", "/work/out.bin", "/work/out.tpatch"]) {
+    try { py.FS.unlink(p); } catch (e) { /* not there */ }
+  }
+  py.FS.writeFile("/work/jp.bin", jp.data);
+  if (en) py.FS.writeFile("/work/en.bin", en.data);
+  let res;
+  try {
+    res = py.runPython(`web_main.run(${en ? "True" : "False"})`).toJs();
+  } catch (e) {
+    say("Something went wrong:\n" + e);
+    pet("error");
+    go.disabled = false;
+    return;
+  }
+  const [ok, text, jpVer, enVer] = res;
+  if (window.setReportInfo) window.setReportInfo(jpVer, enVer);
+  say(text);
+  pet(ok ? "done" : "error");
+  if (ok) {
+    const stem = jp.name.replace(/\.bin$/i, "");
+    link(py.FS.readFile("/work/out.bin"), stem + "_english.bin", "Patched ROM (for emulators)");
+    link(py.FS.readFile("/work/out.tpatch"), stem + ".tpatch", "Eggtomo patch");
+  }
+  go.disabled = false;
+};
+
+// Update my save: patch again, then rebuild the old game.flash for it (save_update.py)
+ugo.onclick = async () => {
+  uout.innerHTML = "";
+  const jp = await readFile(document.getElementById("ujp"));
+  const en = await readFile(document.getElementById("uen"));
+  const fl = await readFile(document.getElementById("uflash"));
+  if (!jp || !fl) { ulog.textContent = "Pick your Japanese ROM and your old game.flash first."; return; }
+  ugo.disabled = true;
+  ulog.textContent = "Updating… (takes a few seconds)";
+  pet("busy");
+  await new Promise(r => setTimeout(r, 30));
+  for (const p of ["/work/jp.bin", "/work/en.bin", "/work/out.bin", "/work/out.tpatch", "/work/old.flash", "/work/new.flash"]) {
+    try { py.FS.unlink(p); } catch (e) { /* not there */ }
+  }
+  py.FS.writeFile("/work/jp.bin", jp.data);
+  if (en) py.FS.writeFile("/work/en.bin", en.data);
+  py.FS.writeFile("/work/old.flash", fl.data);
+  let res;
+  try {
+    res = py.runPython(`web_main.update(${en ? "True" : "False"})`).toJs();
+  } catch (e) {
+    ulog.textContent = "Something went wrong:\n" + e;
+    pet("error");
+    ugo.disabled = false;
+    return;
+  }
+  const [ok, text, jpVer, enVer] = res;
+  if (window.setReportInfo) window.setReportInfo(jpVer, enVer);
+  ulog.textContent = text;
+  pet(ok ? "done" : "error");
+  if (ok) {
+    const stem = jp.name.replace(/\.bin$/i, "");
+    link(py.FS.readFile("/work/new.flash"), "game.flash", "New save", uout);
+    link(py.FS.readFile("/work/out.bin"), stem + "_english.bin", "Patched ROM that goes with it", uout);
+  }
+  ugo.disabled = false;
+};
+
+function link(bytes, name, label, box = out) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+  a.download = name;
+  a.className = "dl";
+  a.innerHTML = "♡ " + label + "<br><small>" + name + "</small>";
+  a.title = "Save " + name;
+  box.appendChild(a);
+}
+
+boot().catch(e => { say("The patcher couldn't start:\n" + e); pet("error"); });

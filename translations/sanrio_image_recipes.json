@@ -1,0 +1,1429 @@
+{
+ "360B2C": {
+  "when": "no_en",
+  "note": "sound setting",
+  "ops": [
+   {
+    "clear": [
+     18,
+     2,
+     100,
+     22
+    ],
+    "index": 1
+   },
+   {
+    "clear": [
+     18,
+     34,
+     44,
+     36
+    ],
+    "index": 1
+   },
+   {
+    "text": "SOUND",
+    "box": [
+     20,
+     4,
+     90,
+     18
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   },
+   {
+    "text": "ON",
+    "box": [
+     20,
+     37,
+     40,
+     15
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   },
+   {
+    "text": "OFF",
+    "box": [
+     20,
+     53,
+     40,
+     15
+    ],
+    "index": 5,
+    "font": "big",
+    "align": "left"
+   }
+  ],
+  "jp_md5": "5b31c935e8e8eb7182bf9470a0f16b05"
+ },
+ "3CC578": {
+  "when": "no_en",
+  "note": "friendship rank up banner",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     96,
+     40
+    ],
+    "index": 0
+   },
+   {
+    "text": "BFF/LEVEL UP",
+    "box": [
+     0,
+     2,
+     96,
+     36
+    ],
+    "index": 2,
+    "outline": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   0
+  ],
+  "jp_md5": "91cb275e00e1fda96d512f81ad132040"
+ },
+ "3E4DE4": {
+  "when": "no_en",
+  "note": "street: shop signs blanked like the EN image",
+  "ops": [
+   {
+    "clear": [
+     6,
+     43,
+     30,
+     12
+    ],
+    "index": "auto"
+   },
+   {
+    "clear": [
+     84,
+     43,
+     30,
+     12
+    ],
+    "index": "auto"
+   }
+  ],
+  "jp_md5": "8eb495f8046219b085c3a2385d0daa24"
+ },
+ "3E6E0C": {
+  "when": "no_en",
+  "note": "cotton candy stand sign",
+  "ops": [
+   {
+    "clear": [
+     8,
+     7,
+     112,
+     12
+    ],
+    "index": 7
+   },
+   {
+    "text": "COTTON CANDY",
+    "box": [
+     4,
+     5,
+     120,
+     15
+    ],
+    "index": 15,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "95664b276b52a44302fd93f278cc6ece"
+ },
+ "3E9DDC": {
+  "when": "no_en",
+  "note": "thank-you card, hand coloured (overlay candidate)",
+  "ops": [
+   {
+    "clear": [
+     2,
+     20,
+     110,
+     62
+    ],
+    "index": 2
+   },
+   {
+    "text": "THANKS,/ALWAYS!",
+    "box": [
+     0,
+     22,
+     116,
+     58
+    ],
+    "index": [
+     10,
+     8,
+     12,
+     9,
+     6,
+     13
+    ],
+    "outline": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   4,
+   7
+  ],
+  "jp_md5": "83f498ec7378ec9a352003e8feed5226"
+ },
+ "3F8130": {
+  "when": "no_en",
+  "note": "note: out for a birthday party",
+  "ops": [
+   {
+    "clear": [
+     0,
+     26,
+     124,
+     72
+    ],
+    "index": 3
+   },
+   {
+    "text": "I'M OUT FOR/A BIRTHDAY/PARTY!",
+    "box": [
+     0,
+     28,
+     120,
+     60
+    ],
+    "index": 8,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "583c3ef2d4c9d7d047100ac088191bae"
+ },
+ "422BCC": {
+  "when": "no_en",
+  "note": "shop sign on a cloud",
+  "ops": [
+   {
+    "clear": [
+     6,
+     8,
+     52,
+     14
+    ],
+    "index": 2
+   },
+   {
+    "text": "TOYS",
+    "box": [
+     4,
+     7,
+     56,
+     16
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "a1598128c50261ef7d8fc0aa2e425e29"
+ },
+ "42784C": {
+  "when": "no_en",
+  "note": "TICKET banner",
+  "ops": [
+   {
+    "clear": [
+     2,
+     14,
+     74,
+     18
+    ],
+    "index": "auto"
+   },
+   {
+    "text": "TICKET",
+    "box": [
+     2,
+     14,
+     74,
+     18
+    ],
+    "index": 10,
+    "outline": 0,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   3,
+   5
+  ],
+  "jp_md5": "df31b54ce6ac54e18b860b332c0e6b9a"
+ },
+ "42C06C": {
+  "when": "no_en",
+  "note": "START burst",
+  "ops": [
+   {
+    "clear": [
+     24,
+     24,
+     56,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "START!",
+    "box": [
+     20,
+     22,
+     64,
+     17
+    ],
+    "index": 4,
+    "outline": 3,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   21,
+   23
+  ],
+  "jp_md5": "db0912d4d96f3f42b58d630e45e9a7bb"
+ },
+ "451F90": {
+  "when": "no_en",
+  "note": "please wait over a checkerboard",
+  "ops": [
+   {
+    "erase": [
+     0,
+     56,
+     128,
+     16
+    ],
+    "index": 5,
+    "from_row": 44
+   },
+   {
+    "text": "PLEASE WAIT",
+    "box": [
+     0,
+     57,
+     128,
+     15
+    ],
+    "index": 5,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "2aae90b1ceaad061e9266550440efb46"
+ },
+ "45A02C": {
+  "when": "no_en",
+  "note": "your birthday",
+  "ops": [
+   {
+    "clear": [
+     20,
+     34,
+     84,
+     30
+    ],
+    "index": 1
+   },
+   {
+    "text": "YOUR/BIRTHDAY",
+    "box": [
+     12,
+     34,
+     104,
+     30
+    ],
+    "index": 5,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "291ab6f1664de9c0cdd43edb34d3c44d"
+ },
+ "45E05C": {
+  "when": "no_en",
+  "note": "battery ran out",
+  "ops": [
+   {
+    "clear": [
+     6,
+     32,
+     110,
+     14
+    ],
+    "index": 1
+   },
+   {
+    "text": "LOW BATTERY!",
+    "box": [
+     4,
+     31,
+     120,
+     16
+    ],
+    "index": 5,
+    "outline": 0,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "dad1ba1cc69ff400a4fedefb2b42aa1e"
+ },
+ "46F6B0": {
+  "when": "no_en",
+  "note": "place devices facing each other",
+  "ops": [
+   {
+    "clear": [
+     8,
+     28,
+     112,
+     76
+    ],
+    "index": 1
+   },
+   {
+    "text": "PLEASE PLACE/YOUR DEVICES/FACING EACH/OTHER.",
+    "box": [
+     0,
+     28,
+     124,
+     76
+    ],
+    "index": 5,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "6133b1f2beb3de2d809f3ea52346de8e"
+ },
+ "4716C4": {
+  "when": "no_en",
+  "note": "place devices facing each other (small)",
+  "ops": [
+   {
+    "erase": [
+     0,
+     0,
+     108,
+     60
+    ],
+    "index": [
+     1,
+     5
+    ],
+    "with": 0
+   },
+   {
+    "text": "PLEASE PLACE/YOUR DEVICES/FACING EACH/OTHER.",
+    "box": [
+     0,
+     0,
+     108,
+     60
+    ],
+    "index": 5,
+    "font": "small"
+   }
+  ],
+  "jp_md5": "2d903ecf0934e2813a7e149603c66b3f"
+ },
+ "476E30": {
+  "when": "no_en",
+  "note": "I'm out sign",
+  "ops": [
+   {
+    "clear": [
+     4,
+     20,
+     48,
+     30
+    ],
+    "index": 1
+   },
+   {
+    "text": "I'M/OUT",
+    "box": [
+     2,
+     20,
+     54,
+     30
+    ],
+    "index": 2,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "9ea250dfe8c98265760e1bfc92f17f4c"
+ },
+ "47CBDC": {
+  "when": "no_en",
+  "note": "play with the app card",
+  "ops": [
+   {
+    "clear": [
+     2,
+     2,
+     44,
+     38
+    ],
+    "index": 3
+   },
+   {
+    "text": "PLAY/WITH/APP",
+    "box": [
+     2,
+     3,
+     44,
+     36
+    ],
+    "index": 1,
+    "font": "small"
+   }
+  ],
+  "jp_md5": "0a21a8fea3f473b5fb214223185c87ac"
+ },
+ "482094": {
+  "when": "no_en",
+  "note": "status screen labels (numbers are drawn by the game)",
+  "ops": [
+   {
+    "clear": [
+     2,
+     8,
+     64,
+     14
+    ],
+    "index": 1
+   },
+   {
+    "text": "HAPPY",
+    "box": [
+     4,
+     8,
+     60,
+     14
+    ],
+    "index": 0,
+    "font": "big",
+    "align": "left"
+   },
+   {
+    "clear": [
+     2,
+     44,
+     38,
+     14
+    ],
+    "index": 1
+   },
+   {
+    "text": "FOOD",
+    "box": [
+     3,
+     46,
+     38,
+     10
+    ],
+    "index": 0,
+    "font": "small",
+    "align": "left"
+   },
+   {
+    "clear": [
+     14,
+     62,
+     42,
+     14
+    ],
+    "index": 1
+   },
+   {
+    "clear": [
+     88,
+     62,
+     30,
+     14
+    ],
+    "index": 1
+   },
+   {
+    "text": "GEN",
+    "box": [
+     44,
+     62,
+     34,
+     14
+    ],
+    "index": 0,
+    "font": "big"
+   },
+   {
+    "clear": [
+     100,
+     79,
+     18,
+     16
+    ],
+    "index": 1
+   },
+   {
+    "text": "YR",
+    "box": [
+     105,
+     82,
+     16,
+     10
+    ],
+    "index": 0,
+    "font": "small",
+    "align": "left"
+   }
+  ],
+  "jp_md5": "96c39c62799ad9ba0e59156a1a86ff96"
+ },
+ "523C62": {
+  "when": "no_en",
+  "note": "weather bubble: sunny",
+  "ops": [
+   {
+    "clear": [
+     2,
+     3,
+     74,
+     16
+    ],
+    "index": 1
+   },
+   {
+    "text": "SUNNY!",
+    "box": [
+     2,
+     4,
+     76,
+     14
+    ],
+    "index": 3,
+    "font": "small"
+   }
+  ],
+  "jp_md5": "e9218099cc752a62b2b4fbfc3d7835c4"
+ },
+ "52DEFE": {
+  "when": "no_en",
+  "note": "parents' map note",
+  "ops": [
+   {
+    "clear": [
+     4,
+     70,
+     118,
+     56
+    ],
+    "index": 3
+   },
+   {
+    "text": "COME VISIT US/ANY TIME!/LOVE, MOM&DAD",
+    "box": [
+     2,
+     72,
+     122,
+     50
+    ],
+    "index": 5,
+    "font": "small"
+   }
+  ],
+  "jp_md5": "6cc549e7596b22ad26c3e220ca5c82f0"
+ },
+ "35BCB8": {
+  "when": "always",
+  "note": "item can't be downloaded",
+  "ops": [
+   {
+    "clear": [
+     8,
+     8,
+     104,
+     58
+    ],
+    "index": 5
+   },
+   {
+    "text": "THIS ITEM/CAN'T BE/DOWNLOADED!",
+    "box": [
+     4,
+     8,
+     112,
+     58
+    ],
+    "index": 6,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "a6622c2f537af49f0c156c02bd72487b"
+ },
+ "42A8BC": {
+  "when": "always",
+  "note": "celebration ribbon, vertical (overlay candidate)",
+  "ops": [
+   {
+    "clear": [
+     50,
+     12,
+     22,
+     56
+    ],
+    "index": "auto"
+   },
+   {
+    "text": "YAY!",
+    "box": [
+     46,
+     10,
+     30,
+     60
+    ],
+    "index": 9,
+    "outline": 8,
+    "font": "big",
+    "vertical": true
+   }
+  ],
+  "art_at": [
+   52,
+   6
+  ],
+  "jp_md5": "353c601785914b899a977c8a286ba3ea"
+ },
+ "4236F4": {
+  "when": "always",
+  "note": "farm sign",
+  "ops": [
+   {
+    "clear": [
+     6,
+     4,
+     52,
+     16
+    ],
+    "index": 1
+   },
+   {
+    "text": "FARM",
+    "box": [
+     4,
+     3,
+     56,
+     18
+    ],
+    "index": 2,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "85ad86dc16a1d21ed4429c4649a65c74"
+ },
+ "429E84": {
+  "when": "always",
+  "note": "you did it! (overlay candidate)",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     64,
+     20
+    ],
+    "index": "auto"
+   },
+   {
+    "text": "GREAT!",
+    "box": [
+     0,
+     1,
+     64,
+     18
+    ],
+    "index": 1,
+    "outline": 2,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   1,
+   1
+  ],
+  "jp_md5": "244fea198d17af7aadda897cd81c2ca1"
+ },
+ "42A39C": {
+  "when": "always",
+  "note": "not quite! (overlay candidate)",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     64,
+     20
+    ],
+    "index": 0
+   },
+   {
+    "text": "ALMOST!",
+    "box": [
+     0,
+     1,
+     64,
+     18
+    ],
+    "index": 1,
+    "outline": 2,
+    "font": "small"
+   }
+  ],
+  "art_at": [
+   0,
+   2
+  ],
+  "jp_md5": "d8865309c98358d3e5bb6ee1bec29723"
+ },
+ "39A3DC": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     120,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "MORNING? NAH",
+    "box": [
+     0,
+     0,
+     120,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   0
+  ],
+  "jp_md5": "6a5ce3f977b4c1cf1f9ac65a64a3305d"
+ },
+ "39A730": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     46,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "ZZZ…",
+    "box": [
+     0,
+     0,
+     46,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   1
+  ],
+  "jp_md5": "10c99b02a4f1a22c2b03bfa162474bd5"
+ },
+ "39AA2C": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     36,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "MEH",
+    "box": [
+     0,
+     0,
+     36,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   1
+  ],
+  "jp_md5": "21ccc3a726d430864dc80a9d51ab11b7"
+ },
+ "39AB34": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     48,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "UGH…",
+    "box": [
+     0,
+     0,
+     48,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   0
+  ],
+  "jp_md5": "87c8af0377029368a28e9cdfc2f8c5aa"
+ },
+ "39AC90": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     60,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "OK, GO",
+    "box": [
+     0,
+     0,
+     60,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   0
+  ],
+  "jp_md5": "6daa827570a84d460114e19401022960"
+ },
+ "39AE40": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     60,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "LATER",
+    "box": [
+     0,
+     0,
+     60,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   1
+  ],
+  "jp_md5": "83da5b81736a923fcd99b1493c36ae1b"
+ },
+ "39AFF0": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     48,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "NAP!",
+    "box": [
+     0,
+     0,
+     48,
+     14
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "art_at": [
+   0,
+   1
+  ],
+  "jp_md5": "462c2b3606a5ed094998404126cb5261"
+ },
+ "39B14C": {
+  "when": "always",
+  "note": "Gudetama phrase strip",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     34,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "LAZY",
+    "box": [
+     0,
+     0,
+     34,
+     14
+    ],
+    "index": 1,
+    "font": "small"
+   }
+  ],
+  "art_at": [
+   0,
+   0
+  ],
+  "jp_md5": "50485d178eeb12a8d959ba5d2e42c753"
+ },
+ "40A728": {
+  "note": "Pastel: flower garden shop sign",
+  "ops": [
+   {
+    "clear": [
+     6,
+     6,
+     52,
+     12
+    ],
+    "index": 2
+   },
+   {
+    "text": "GARDEN",
+    "box": [
+     4,
+     5,
+     56,
+     14
+    ],
+    "index": 6,
+    "font": "small"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "161c01330892b3679b61d65af7f60fbf",
+  "art_at": [
+   7,
+   4
+  ]
+ },
+ "4A2644": {
+  "note": "Pastel: sketched room label 'bed'",
+  "ops": [
+   {
+    "clear": [
+     20,
+     18,
+     80,
+     26
+    ],
+    "index": 2
+   },
+   {
+    "text": "BED",
+    "box": [
+     20,
+     18,
+     80,
+     26
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "43c5f7f6b5e6fd115a48db4f8c384abc",
+  "art_at": [
+   22,
+   20
+  ]
+ },
+ "343620": {
+  "note": "Sweets: taiyaki stand banner",
+  "ops": [
+   {
+    "clear": [
+     2,
+     4,
+     50,
+     18
+    ],
+    "index": "auto"
+   },
+   {
+    "text": "SNACKS",
+    "box": [
+     0,
+     5,
+     54,
+     16
+    ],
+    "index": 5,
+    "font": "small"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "7fe8683d60b6552d7ad5b16b80ee9de5",
+  "art_at": [
+   4,
+   6
+  ]
+ },
+ "343B84": {
+  "note": "Sweets: taiyaki stand sign",
+  "ops": [
+   {
+    "clear": [
+     8,
+     6,
+     112,
+     18
+    ],
+    "index": 3
+   },
+   {
+    "text": "TAIYAKI",
+    "box": [
+     4,
+     6,
+     120,
+     18
+    ],
+    "index": 5,
+    "outline": 7,
+    "font": "big"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "4eef49510f53e86547513615264d2896",
+  "art_at": [
+   17,
+   6
+  ]
+ },
+ "40E278": {
+  "note": "Sweets: wagashi village sign",
+  "ops": [
+   {
+    "clear": [
+     6,
+     12,
+     50,
+     12
+    ],
+    "index": 2
+   },
+   {
+    "text": "SWEET",
+    "box": [
+     4,
+     11,
+     54,
+     14
+    ],
+    "index": 3,
+    "font": "small"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "75c0f68f88578580fad13be89d3468c0",
+  "art_at": [
+   4,
+   12
+  ]
+ },
+ "410B6C": {
+  "note": "Sweets: gift shop sign",
+  "ops": [
+   {
+    "clear": [
+     8,
+     14,
+     48,
+     16
+    ],
+    "index": 2
+   },
+   {
+    "text": "GIFTS",
+    "box": [
+     8,
+     15,
+     48,
+     14
+    ],
+    "index": 3,
+    "font": "small"
+   }
+  ],
+  "when": "always",
+  "jp_md5": "ce80d1372ef0aaa1b5d37c4a3f0fba60",
+  "art_at": [
+   10,
+   15
+  ]
+ },
+ "426CE0": {
+  "note": "Fairy/Magic minigame 'almost' banner (official EN says GREAT!!)",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     62,
+     20
+    ],
+    "index": 0
+   },
+   {
+    "text": "GREAT!!",
+    "box": [
+     0,
+     2,
+     62,
+     16
+    ],
+    "index": 2,
+    "outline": 1,
+    "font": "big"
+   }
+  ],
+  "when": "no_en",
+  "jp_md5": "6d65222e50cb11ca55ae58fd60bc165e"
+ },
+ "4271F8": {
+  "note": "Fairy/Magic minigame 'too bad' banner (official EN says OK + the icon)",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     47,
+     20
+    ],
+    "index": 0
+   },
+   {
+    "text": "OK",
+    "box": [
+     4,
+     2,
+     43,
+     16
+    ],
+    "index": 2,
+    "outline": 1,
+    "font": "big"
+   }
+  ],
+  "when": "no_en",
+  "jp_md5": "ce40cc31c75205ea4eebc2f2d1565ebb"
+ },
+ "403740": {
+  "note": "Fairy/Magic gym sign",
+  "ops": [
+   {
+    "erase": [
+     0,
+     18,
+     57,
+     8
+    ],
+    "index": [
+     1,
+     3
+    ],
+    "with": 2
+   },
+   {
+    "erase": [
+     0,
+     26,
+     57,
+     3
+    ],
+    "index": [
+     1
+    ],
+    "with": 2
+   },
+   {
+    "text": "GYM",
+    "box": [
+     4,
+     16,
+     52,
+     12
+    ],
+    "index": 1,
+    "font": "big"
+   }
+  ],
+  "when": "no_en",
+  "jp_md5": "ebc15700657ee2c5c9beca0e61c694f1"
+ },
+ "4020F8": {
+  "note": "Fairy/Magic beauty salon sign (BEAUTY doesn't fit the board in our font)",
+  "ops": [
+   {
+    "erase": [
+     5,
+     5,
+     38,
+     18
+    ],
+    "index": 3,
+    "with": 2
+   },
+   {
+    "text": "SALON",
+    "box": [
+     4,
+     5,
+     34,
+     18
+    ],
+    "index": 3,
+    "font": "small",
+    "adv": 7
+   }
+  ],
+  "when": "no_en",
+  "jp_md5": "e4f1344beaeaddb6fb96fec59e236862"
+ },
+ "42BAE4": {
+  "when": "always",
+  "note": "game hall start banner 'yooi...' (no English image exists: the official game has none)",
+  "ops": [
+   {
+    "clear": [
+     0,
+     0,
+     64,
+     14
+    ],
+    "index": 0
+   },
+   {
+    "text": "READY…",
+    "box": [
+     0,
+     0,
+     64,
+     14
+    ],
+    "index": 2,
+    "outline": 1,
+    "font": "big"
+   }
+  ],
+  "jp_md5": "5f6ab4cc9fd06d76736541846737f93e"
+ },
+ "399558": {
+  "when": "no_en",
+  "note": "profile birthday template: month/day kanji -> slash (with an EN dump the official template + date_x tweak are used)",
+  "ops": [
+   {
+    "clear": [
+     32,
+     1,
+     14,
+     15
+    ],
+    "index": 1
+   },
+   {
+    "clear": [
+     63,
+     1,
+     15,
+     15
+    ],
+    "index": 1
+   },
+   {
+    "line": [
+     43,
+     2,
+     35,
+     15
+    ],
+    "index": 4,
+    "width": 3
+   }
+  ],
+  "jp_md5": "fdb3876e1baafb038eee824a58e4145f"
+ }
+}

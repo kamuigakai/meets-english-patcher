@@ -1,0 +1,447 @@
+"""English patch for any JP Tamagotchi Meets dump (tg18 JP: Fairy, Magic,
+Fantasy, Pastel, Sanrio, Sweets), built from the user's own dumps.
+
+    python -I tools/tg18_patch.py <jp.bin> <en_on.bin|-> <out.bin> [out.tpatch]
+
+Everything ROM-specific is found by pattern (profile()): the font sheets, the
+text-code tweak sites, the SRAM copy segments and the free flash. Text comes
+from the translation memory (Japanese text -> English, translations/tm_*.tsv
+and translations/sanrio_en.tsv), images from translations/images_*.tsv and
+the recipes (both keyed by the Japanese image's md5, so one entry covers every
+ROM that has the image). The English font and images come from the user's
+English dump when one is given ('-' = our backup font, recipes only).
+How each piece works: RESUME.md (SANRIO TEXT / IMAGES / IMAGE RECIPES) and
+tools/build_text_patch.py (helpers shared with this file).
+"""
+import glob
+import hashlib
+import json
+import os
+import re
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_text_patch as B  # noqa: E402
+from tg18_text import strings, ch as jp_char  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TR = os.path.join(HERE, "..", "translations")
+
+# code sites (worked out on Sanrio, found by their surrounding instructions):
+# (window before, window after, old bytes, new bytes)
+SITES = {
+    "advance": ("b04618e02d4b4b441a009b88", "93800235013c2406240e2b78", "0c33", "0a33"),  # big font 12 -> 10 px
+    "centring": ("a94200dd2c000925002f00d1", "65438021491b491009040914", "0335", "0135"),  # centring width 9+3 -> 9+1
+    "line_cap": ("0025013502346678002efad1", "0925002f00d1033565438021", "0c00a94200dd2c00", "2c00c046c046c046"),  # per-line cap: count = length
+    "draw_cap": ("039201930eab20cb1f7810ab", "020083008446634499003f4b", "1c78", "4024"),  # draw routine's caller-given cap -> 64
+}
+
+
+def find_site(rom, before, after, old):
+    pat = bytes.fromhex(before) + bytes.fromhex(old) + bytes.fromhex(after)
+    hits = []
+    i = rom.find(pat, 0x1C0000, 0x210000)
+    while i >= 0:
+        hits.append(i + len(before) // 2)
+        i = rom.find(pat, i + 1, 0x210000)
+    return hits
+
+
+def sheet_at(rom, w, h, n, seg):
+    pat = bytes([w, h, 2, 0, n])
+    out = []
+    i = rom.find(pat, 0x1E0000)
+    while i >= 0:
+        if rom[i + 5:i + 8] == b"\xff\x07\xe0" and rom.find(struct.pack("<I", 0x20000000 + i), seg[0], seg[1]) >= 0:
+            out.append(i)
+        i = rom.find(pat, i + 1)
+    return out
+
+
+def profile(rom):
+    """Where this ROM keeps what the patch changes."""
+    if len(rom) != 0x800000 or struct.unpack_from("<I", rom, 0x370)[0] != 0xF8000018:
+        sys.exit("Not a Tamagotchi Meets/On dump (8 MiB, SRAM copy table at 0x36C)")
+    s1, d1, n1, s2, d2, n2 = struct.unpack_from("<6I", rom, 0x36C)
+    segs = [(s1 - 0x20000000, d1 - 0xF8000000, n1), (s2 - 0x20000000, d2 - 0xF8000000, n2)]
+    code = (segs[0][0], segs[0][0] + segs[0][2])
+    p = {"segs": segs}
+    for name, (w, h, n) in {"hira_b": (12, 14, 80), "punct_b": (12, 14, 28), "latin_b": (12, 14, 26),
+                            "hira_s": (8, 9, 80), "punct_s": (8, 9, 28), "latin_s": (8, 9, 26)}.items():
+        c = sheet_at(rom, w, h, n, code)
+        if len(c) != 1:
+            sys.exit("font sheet %s not found (%d candidates): not a JP Meets dump?" % (name, len(c)))
+        p[name] = c[0]
+    p["sites"] = {}
+    for name, (bef, aft, old, new) in SITES.items():
+        c = find_site(rom, bef, aft, old)
+        if len(c) != 1:
+            sys.exit("code site %s not found (%d): unsupported version" % (name, len(c)))
+        p["sites"][name] = (c[0], old, new)
+    end = 0x570000
+    while rom[end - 1] == 0xFF:
+        end -= 1
+    p["free"] = ((end + 0xFFF) & ~0xFFF, 0x570000)
+    # pointers to strings live in the code area, the copied segments and the
+    # data tables right after them
+    p["ref_area"] = segs[1][0] + segs[1][2] + 0x16000
+    return p
+
+
+def sram_of(p, off):
+    """SRAM offset of a ROM byte the game copied to SRAM, or None."""
+    for src, dst, n in p["segs"]:
+        if src <= off < src + n:
+            return dst + off - src
+    return None
+
+
+def jp_key(text):
+    """The key a Japanese string is looked up by: a fingerprint, so the
+    published table holds only our English, never the game's text."""
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+
+def load_tm():
+    """jp_key(Japanese text) -> English variants, longest first (the same words
+    can need a shorter form where a slot is tight; '|' separates variants).
+    Published patcher: translations/tm.tsv (key, English). Working copy:
+    sanrio_en.tsv, then tm_*.tsv (with the Japanese column)."""
+    tm = {}
+    pub = os.path.join(TR, "tm.tsv")
+    files = [pub] if os.path.exists(pub) else [os.path.join(TR, "sanrio_en.tsv")] + sorted(glob.glob(os.path.join(TR, "tm_*.tsv")))
+    for f in files:
+        for line in open(f, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            parts = line.rstrip("\n").split("\t")
+            jp, en = parts[-2], parts[-1]
+            key = jp if f == pub else jp_key(jp)
+            for v in en.split("|"):
+                if v and v not in tm.setdefault(key, []):
+                    tm[key].append(v)
+    for key in tm:
+        tm[key].sort(key=lambda v: -len(v))
+    return tm
+
+
+SKIP = re.compile(r"ダミー|さくじょ|D\[FB\]|^\[")
+# labels the game reads from the middle of another string (Sanrio list; the
+# same text in other versions is used the same way); as jp_key fingerprints
+INTERIOR = {"aff0c417fcfaf6e8", "d7aaa10d335263dd", "4173e237886c3e8b", "b0699e5e3db305b9", "35206e78999e3d52",
+            "89db3626278c351f", "e85587b1264f69e6", "93152d314b905b43", "0f74b8e91d3ebddd", "70851a939cbed39e",
+            "56377d14d4ef532a"}  # 'の' (tail of 'アプリとの'): after the owner's name on the status page
+
+
+ITEM_FIELD = 20  # bytes: 9 letters + end marker
+
+
+def item_field(rom, a, n):
+    """An item record's name: room up to 20 bytes, all zero after the name."""
+    return 2 * n + 2 <= ITEM_FIELD and all(b == 0 for b in rom[a + 2 * n:a + ITEM_FIELD])
+
+
+def string_list(rom, refs):
+    """(address, japanese) to translate: every string start, plus the known
+    mid-string labels where something points at them."""
+    out = []
+    starts = set()
+    for a, t, c in strings(rom, 0x100000, 0x1E0000):
+        starts.add(a)
+        if c >= 2 and not SKIP.search(t):
+            out.append((a, t))
+    # item names: a fixed 20-byte field in each item record (before its icon)
+    for a, t, c in strings(rom, 0x1E0000, 0x560000):
+        if c >= 2 and not SKIP.search(t) and item_field(rom, a, c):
+            out.append((a, t))
+    for t in refs:
+        if t in starts or not (0x100000 <= t < 0x1E0000) or rom[t] != 4 or rom[t - 2] != 4:
+            continue
+        s, k = "", t
+        while rom[k] == 4:
+            s += jp_char(rom[k + 1])
+            k += 2
+        if jp_key(s) in INTERIOR:
+            out.append((t, s))
+    return out
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):  # not in the browser (Pyodide)
+        sys.stdout.reconfigure(encoding="utf-8")
+    jp_path, en_path, out_path = sys.argv[1:4]
+    orig = open(jp_path, "rb").read()
+    rom = bytearray(orig)
+    p = profile(orig)
+    B.REF_AREA = p["ref_area"]
+    B.FREE = p["free"]
+    # fonts
+    if en_path == "-":
+        import backup_font
+        lb, db, pb, ls, ds, ps = backup_font.sheets()
+        en = None
+        print("font: the patch's own backup font")
+    else:
+        en = open(en_path, "rb").read()
+        f = B.en_fonts(en)
+        lb, pb, db = B.cells(en, f["latin_big"]), B.cells(en, f["punct_big"]), B.cells(en, f["digits_big"])
+        ls, ps, ds = B.cells(en, f["latin_small"]), B.cells(en, f["punct_small"]), B.cells(en, f["digits_small"])
+        print("font: official English font from", os.path.basename(en_path))
+
+    def pick(big, kind, i):
+        return ({"latin": lb, "digits": db, "punct": pb} if big else {"latin": ls, "digits": ds, "punct": ps})[kind][i]
+
+    big = [pick(True, k, i) for k, i in B.CHARS] + [bytes(70)] * (80 - len(B.CHARS))
+    small = [pick(False, k, i) for k, i in B.CHARS] + [bytes(36)] * (80 - len(B.CHARS))
+    B.put_sheet(rom, p["hira_b"], 10, big)
+    B.put_sheet(rom, p["hira_s"], 8, small)
+    B.put_sheet(rom, p["latin_b"], 10, lb[:26])
+    B.put_sheet(rom, p["latin_s"], 8, ls[:26])
+    B.put_sheet(rom, p["punct_b"], 10, pb[:28])
+    B.put_sheet(rom, p["punct_s"], 8, ps[:28])
+    for name, (off, old, new) in p["sites"].items():
+        rom[off:off + len(new) // 2] = bytes.fromhex(new)
+
+    # strings: decide in place / moved, then place moved ones (old slots of
+    # other moved strings first, then free space; identical English shared)
+    refs_of, shared = B.string_refs(orig)
+    tm = load_tm()
+    todo = string_list(orig, refs_of)
+    moved, holes, errors, missing = [], [], [], 0
+    inplace = 0
+    tmap = []  # (final address, byte length, Japanese, English) for TEXTMAP
+    for addr, jp in todo:
+        variants = tm.get(jp_key(jp))
+        if not variants:
+            missing += 1
+            continue
+        n = 0
+        while orig[addr + 2 * n] == 4:
+            n += 1
+        interior = orig[addr - 2] == 4
+        try:
+            enc = [(t, B.encode(t)) for t in ("" if v == "{}" else v for v in variants)]
+        except ValueError as x:
+            errors.append("%06X %s: %s" % (addr, jp, x))
+            continue
+        room = ITEM_FIELD if addr >= 0x1E0000 else B.room_at(orig, addr, n, refs_of)
+        refs = refs_of.get(addr, []) if addr < 0x1E0000 else []
+        movable = bool(refs) and not [w for w, k in refs if w in shared]
+        text, e = enc[0]  # the longest variant ...
+        if not interior and len(e) > room and not movable:
+            fit = [(t, b) for t, b in enc if len(b) <= room]  # ... or the longest that fits
+            if fit:
+                text, e = fit[0]
+        if len(e) <= room and not interior:
+            rom[addr:addr + len(e)] = e
+            inplace += 1
+            tmap.append((addr, len(e), jp, text))
+            continue
+        if [w for w, k in refs if w in shared]:
+            errors.append("%06X %s -> %r: doesn't fit (%d letters) and its pointer is shared" % (addr, jp, text, room // 2 - 1))
+            continue
+        if not refs:
+            errors.append("%06X %s -> %r: doesn't fit (%d letters) and has no pointer" % (addr, jp, text, room // 2 - 1))
+            continue
+        moved.append((addr, e, refs))
+        tmap.append((addr, e, jp, text))
+        # its old slot is free unless something points inside it
+        if not interior and not any(t in refs_of for t in range(addr + 2, addr + room)):
+            holes.append([addr, room])
+    placed, free = {}, p["free"][0]
+    holes.sort(key=lambda h: h[1])
+    for addr, e, refs in sorted(moved, key=lambda m: -len(m[1])):
+        if e in placed:
+            at = placed[e]
+        else:
+            at = None
+            for h in holes:
+                if h[1] >= len(e) and h[0] != addr:
+                    at = h[0]
+                    rest = (len(e) + 3) & ~3
+                    h[0] += rest
+                    h[1] -= rest
+                    break
+            if at is None:
+                at = free
+                free = (free + len(e) + 3) & ~3
+                if free > p["free"][1]:
+                    sys.exit("out of free space")
+            rom[at:at + len(e)] = e
+            placed[e] = at
+        for i, t in enumerate(tmap):
+            if t[0] == addr and isinstance(t[1], (bytes, bytearray)):
+                tmap[i] = (at, len(e), t[2], t[3])
+        for r, k in refs:
+            struct.pack_into("<I", rom, r, 0x20000000 + at - k)
+    if errors:
+        print("\n".join(errors))
+        sys.exit("%d strings don't fit: shorten them in the translation memory (nothing written)" % len(errors))
+    print("strings: %d in place, %d moved (%d shared copies), %d without a translation yet"
+          % (inplace, len(moved), len(moved) - len(placed), missing))
+    # holes we wrote into must not be stale: fine, they're only reached via the new pointers
+
+    # images
+    free, fallback = apply_images(rom, orig, en, free, p)
+    rec_path = os.path.join(TR, "sanrio_image_recipes.json")
+    import image_recipes as IR
+    fonts = {"big": IR.Font(lb, db, pb, 10, 14, 10, B.PUNCT_CELLS), "small": IR.Font(ls, ds, ps, 8, 9, 9, B.PUNCT_CELLS)}
+    n = IR.apply_by_md5(rom, orig, rec_path, fonts, en is not None, force=fallback)
+    print("image recipes: %d applied" % n)
+    n = apply_code_tweaks(rom, orig, en is not None)
+    if n:
+        print("gameplay tweaks: %d applied" % n)
+    open(out_path, "wb").write(rom)
+    if os.environ.get("TEXTMAP"):  # research: where each translated string ended up
+        with open(os.environ["TEXTMAP"], "w", encoding="utf-8") as f:
+            json.dump([{"at": a, "len": n, "jp": j, "en": t} for a, n, j, t in tmap], f, ensure_ascii=False)
+    if len(sys.argv) > 4:
+        write_tpatch(orig, rom, sys.argv[4], p)
+    print("free space used: %d of %d bytes" % (free - p["free"][0], p["free"][1] - p["free"][0]))
+
+
+# Small gameplay tweaks for reading English, per ROM (keyed by a fingerprint of its code:
+# sha1 of the first 1 MiB). Each is applied only where the original bytes are found.
+CODE_TWEAKS = {
+    # Sanrio: the friend quiz shows each question for 6 ticks of 0.4 s (2.4 s): too short to read
+    # English. 0x17FF48 "mov r3,#6" -> "mov r3,#16" (6.4 s; even, so Kitty's mouth ends on the
+    # same frame; the answer screen keeps its own 10 s; scoring unchanged, checked in the emulator).
+    "f797b001529a4ad7": [(0x17FF48, "0630a0e3", "1030a0e3")],
+}
+# Status page + profile layout as in the official English On (same code there, other constants).
+# Each ROM has 2 status functions; in each: pet name in the small font from x 5 (was the big font
+# from x 11: 12-13 letter names ran into / under the gender sign), the second name line too, the
+# owner line from x 5 (its font flag is computed as 0xF - 0xE = 1: kept 1), the gender sign top
+# right (y 0x0C, was after the name). Profile: the birthday template is centred at x 0x22 (the
+# official 50-px "cake /" template replaces the 82-px one with the kanji, images_fairy.tsv; so
+# only with an English dump ("en"); without one a recipe redraws the 82-px template instead).
+# Sites found by instruction pattern (work/en_pics/sites.py); 2 bytes each (Thumb immediates).
+LAYOUT_TWEAKS = {
+    # fairy
+    "2e5752dced10ea2a": [(0x159DC4, "1122", "0b22"), (0x159DE4, "4846", "0120"), (0x159E1C, "6121", "0c21"), (0x159F48, "0f23", "0b23"), (0x159F56, "0e3b", "0a3b"), (0x159FDC, "4346", "0123"), (0x15A1BC, "1122", "0b22"), (0x15A1DC, "4846", "0120"), (0x15A214, "6121", "0c21"), (0x15A34C, "0f23", "0b23"), (0x15A35A, "0e3b", "0a3b"), (0x15A3D0, "4346", "0123"), (0x15A89C, "3320", "2220", "en")],
+    # magic
+    "42d108cd78626fb3": [(0x15B808, "1122", "0b22"), (0x15B828, "4846", "0120"), (0x15B860, "6121", "0c21"), (0x15B98C, "0f23", "0b23"), (0x15B99A, "0e3b", "0a3b"), (0x15BA20, "4346", "0123"), (0x15BC00, "1122", "0b22"), (0x15BC20, "4846", "0120"), (0x15BC58, "6121", "0c21"), (0x15BD90, "0f23", "0b23"), (0x15BD9E, "0e3b", "0a3b"), (0x15BE14, "4346", "0123"), (0x15C2E0, "3320", "2220", "en")],
+    # fantasy
+    "05b68a753195b860": [(0x161D24, "1122", "0b22"), (0x161D44, "4846", "0120"), (0x161D7C, "6121", "0c21"), (0x161EA8, "0f23", "0b23"), (0x161EB6, "0e3b", "0a3b"), (0x161F3C, "4346", "0123"), (0x16211C, "1122", "0b22"), (0x16213C, "4846", "0120"), (0x162174, "6121", "0c21"), (0x1622AC, "0f23", "0b23"), (0x1622BA, "0e3b", "0a3b"), (0x162330, "4346", "0123"), (0x1627FC, "3320", "2220", "en")],
+    # pastel
+    "7eef9d94f70e0029": [(0x168A9C, "1122", "0b22"), (0x168ABC, "4846", "0120"), (0x168AF4, "6121", "0c21"), (0x168C20, "0f23", "0b23"), (0x168C2E, "0e3b", "0a3b"), (0x168CB4, "4346", "0123"), (0x168E94, "1122", "0b22"), (0x168EB4, "4846", "0120"), (0x168EEC, "6121", "0c21"), (0x169024, "0f23", "0b23"), (0x169032, "0e3b", "0a3b"), (0x1690A8, "4346", "0123"), (0x169574, "3320", "2220", "en")],
+    # sanrio
+    "f797b001529a4ad7": [(0x15B1B4, "1122", "0b22"), (0x15B1D4, "4846", "0120"), (0x15B20C, "6121", "0c21"), (0x15B338, "0f23", "0b23"), (0x15B346, "0e3b", "0a3b"), (0x15B3CC, "4346", "0123"), (0x15B5AC, "1122", "0b22"), (0x15B5CC, "4846", "0120"), (0x15B604, "6121", "0c21"), (0x15B73C, "0f23", "0b23"), (0x15B74A, "0e3b", "0a3b"), (0x15B7C0, "4346", "0123"), (0x15BC8C, "3320", "2220", "en")],
+    # sweets
+    "fe4fc0e6019ea5d1": [(0x15FB68, "1122", "0b22"), (0x15FB88, "4846", "0120"), (0x15FBC0, "6121", "0c21"), (0x15FCEC, "0f23", "0b23"), (0x15FCFA, "0e3b", "0a3b"), (0x15FD80, "4346", "0123"), (0x15FF60, "1122", "0b22"), (0x15FF80, "4846", "0120"), (0x15FFB8, "6121", "0c21"), (0x1600F0, "0f23", "0b23"), (0x1600FE, "0e3b", "0a3b"), (0x160174, "4346", "0123"), (0x160640, "3320", "2220", "en")],
+}
+for _k, _v in LAYOUT_TWEAKS.items():
+    CODE_TWEAKS.setdefault(_k, []).extend(_v)
+# Friends book page as in the official English On: the relation strip is the official 122x16
+# banner at the top (was a 16x122 vertical kana strip, images_fairy.tsv; also placed so on the
+# friend list screen that uses the same strips), name from x 7 at y 0x14 below it (was x 0x18:
+# ~10 letters; now 12 fit), gender sign y 0x2F, '?'/pet picture y 0x43. Only with an English dump
+# (without one the Japanese strips and layout stay). Sites: work/en_pics/sites2.py.
+BOOK_TWEAKS = {
+    # fairy
+    "2e5752dced10ea2a": [(0x15B940, "0823", "0c23", "en"), (0x15B94C, "0822", "1422", "en"), (0x15B94E, "1821", "0721", "en"), (0x15B96E, "2022", "2f22", "en"), (0x15B976, "4832", "3932", "en"), (0x15BA48, "4022", "0a22", "en"), (0x15BA50, "343a", "3632", "en"), (0x15BA5A, "2432", "103a", "en"), (0x15BB12, "3c22", "4322", "en"), (0x15E134, "4021", "0a21", "en"), (0x15E13C, "0c20", "4020", "en")],
+    # magic
+    "42d108cd78626fb3": [(0x15D384, "0823", "0c23", "en"), (0x15D390, "0822", "1422", "en"), (0x15D392, "1821", "0721", "en"), (0x15D3B2, "2022", "2f22", "en"), (0x15D3BA, "4832", "3932", "en"), (0x15D48C, "4022", "0a22", "en"), (0x15D494, "343a", "3632", "en"), (0x15D49E, "2432", "103a", "en"), (0x15D556, "3c22", "4322", "en"), (0x15FB78, "4021", "0a21", "en"), (0x15FB80, "0c20", "4020", "en")],
+    # fantasy
+    "05b68a753195b860": [(0x1638BA, "0823", "0c23", "en"), (0x1638C6, "0822", "1422", "en"), (0x1638C8, "1821", "0721", "en"), (0x1638E8, "2023", "2f23", "en"), (0x163A62, "4022", "0a22", "en"), (0x163A6A, "0c20", "4020", "en"), (0x163B2A, "3c21", "4321", "en"), (0x166188, "4021", "0a21", "en"), (0x166190, "0c20", "4020", "en")],
+    # pastel
+    "7eef9d94f70e0029": [(0x16A638, "0823", "0c23", "en"), (0x16A644, "0822", "1422", "en"), (0x16A646, "1821", "0721", "en"), (0x16A666, "2022", "2f22", "en"), (0x16A66E, "4832", "3932", "en"), (0x16A740, "4022", "0a22", "en"), (0x16A748, "343a", "3632", "en"), (0x16A752, "2432", "103a", "en"), (0x16A80A, "3c22", "4322", "en"), (0x16CEA4, "4021", "0a21", "en"), (0x16CEAC, "0c20", "4020", "en")],
+    # sanrio
+    "f797b001529a4ad7": [(0x15CD32, "0823", "0c23", "en"), (0x15CD3E, "0822", "1422", "en"), (0x15CD40, "1821", "0721", "en"), (0x15CD64, "2022", "2f22", "en"), (0x15CD6C, "4832", "3932", "en"), (0x15CE46, "4022", "0a22", "en"), (0x15CE4E, "343a", "3632", "en"), (0x15CE58, "2432", "103a", "en"), (0x15CF14, "3c22", "4322", "en"), (0x15F58C, "4021", "0a21", "en"), (0x15F594, "0c20", "4020", "en")],
+    # sweets
+    "fe4fc0e6019ea5d1": [(0x161706, "0823", "0c23", "en"), (0x161712, "0822", "1422", "en"), (0x161714, "1821", "0721", "en"), (0x161734, "2022", "2f22", "en"), (0x16173C, "4832", "3932", "en"), (0x16180E, "4022", "0a22", "en"), (0x161816, "343a", "3632", "en"), (0x161820, "2432", "103a", "en"), (0x1618D8, "3c22", "4322", "en"), (0x163F74, "4021", "0a21", "en"), (0x163F7C, "0c20", "4020", "en")],
+}
+for _k, _v in BOOK_TWEAKS.items():
+    CODE_TWEAKS.setdefault(_k, []).extend(_v)
+
+
+def apply_code_tweaks(rom, orig, have_en=True):
+    key = hashlib.sha1(bytes(orig[:0x100000])).hexdigest()[:16]
+    n = 0
+    for off, old, new, *only in CODE_TWEAKS.get(key, []):
+        if only == ["en"] and not have_en:
+            continue
+        o, w = bytes.fromhex(old), bytes.fromhex(new)
+        if bytes(orig[off:off + len(o)]) == o:
+            rom[off:off + len(w)] = w
+            n += 1
+    return n
+
+
+def apply_images(rom, orig, en, free, p):
+    """Official English images (translations/images_*.tsv: jp_md5 -> en_md5),
+    found by content in both dumps."""
+    if en is None:
+        return free, set()
+    jp_by_md5 = {}
+    for o, b in B.scan_images(orig):
+        jp_by_md5.setdefault(hashlib.md5(b).hexdigest(), []).append((o, len(b)))
+    en_by_md5 = {hashlib.md5(b).hexdigest(): b for o, b in B.scan_images(en)}
+    pairs = {}
+    for f in sorted(glob.glob(os.path.join(TR, "images_*.tsv"))):
+        for line in open(f, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            c = line.rstrip("\n").split("\t")
+            pairs[c[0]] = c[1]
+    done = moved = missing = 0
+    fallback = set()
+    for jm, emd in pairs.items():
+        b = en_by_md5.get(emd)
+        for off, ln in jp_by_md5.get(jm, []):
+            if b is None:
+                missing += 1
+                continue
+            if len(b) <= ln:
+                rom[off:off + len(b)] = b
+                done += 1
+                continue
+            refs = []
+            ptr = struct.pack("<I", 0x20000000 + off)
+            i = orig.find(ptr, 0, p["ref_area"])
+            while i >= 0:
+                if i % 4 == 0:
+                    refs.append(i)
+                i = orig.find(ptr, i + 1, p["ref_area"])
+            if not refs or free + len(b) > p["free"][1]:
+                print("image %06X: English one is bigger and can't be moved: using our recipe" % off)
+                fallback.add(jm)
+                continue
+            rom[free:free + len(b)] = b
+            for r in refs:
+                struct.pack_into("<I", rom, r, 0x20000000 + free)
+            free = (free + len(b) + 3) & ~3
+            moved += 1
+    print("images: %d replaced, %d moved, %d not in this English dump" % (done, moved, missing))
+    return free, fallback
+
+
+def write_tpatch(old, new, path, p):
+    """Eggtomo .tpatch: changed flash runs, plus the same runs again at
+    their SRAM address (offset | 1 << 31) where the game copied them."""
+    runs, i, n = [], 0, p["free"][1]
+    while i < n:
+        if old[i] == new[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and old[j:j + 16] != new[j:j + 16]:
+            j += 1
+        runs.append((i, j))
+        i = j
+    entries = [(a, old[a:b], new[a:b]) for a, b in runs]
+    for a, b in runs:
+        for src, dst, ln in p["segs"]:
+            lo, hi = max(a, src), min(b, src + ln)
+            if lo < hi:
+                entries.append(((dst + lo - src) | 0x80000000, old[lo:hi], new[lo:hi]))
+    out = bytearray(b"TPATCH1\0") + struct.pack("<QI", B.fnv(old[:0x1E0000]), len(entries))
+    for off, o, nw in entries:
+        out += struct.pack("<IIQI", off, len(o), B.fnv(o), len(nw)) + nw
+    open(path, "wb").write(out)
+    print("tpatch: %d entries, %d KiB -> %s" % (len(entries), len(out) // 1024, path))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,84 @@
+name: Translation error or glitch
+description: Something reads wrong, looks broken, or doesn't work after patching
+title: "[Glitch] "
+labels: ["glitch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping! ♡ One problem per report, please.
+        Screenshots help a lot: drag them into the screenshot box below.
+        Please don't include anything personal (real names, other files, your own saves).
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which Japanese version did you patch?
+      options:
+        - Fairy
+        - Magic
+        - Fantasy
+        - Pastel
+        - Sanrio
+        - Sweets
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: english
+    attributes:
+      label: Which English Tamagotchi On dump did you add (if any)?
+      options:
+        - None
+        - Fairy
+        - Magic
+        - Wonder Garden
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: patch
+    attributes:
+      label: Patcher version
+      description: Filled in for you when you use the report button on the patcher page.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - Wrong or odd translation
+        - Text cut off or overflowing
+        - Japanese text left over
+        - Picture looks wrong
+        - Something doesn't work (menu, item, game)
+        - Crash or freeze
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where in the game?
+      description: The menu, place or event, and what you did to get there.
+      placeholder: "e.g. Food > Fridge, pick the 2nd item"
+    validations:
+      required: true
+  - type: textarea
+    id: seen
+    attributes:
+      label: What does it show?
+      placeholder: "e.g. CLEANING GO (cut off)"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it say or do? (if you know)
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag and drop images here (or paste them).
+  - type: input
+    id: emulator
+    attributes:
+      label: Emulator or app you played it on

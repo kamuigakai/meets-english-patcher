@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="patcher-version" content="2026-11-28">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meets English Patcher (unofficial fan translation)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fcf; --pink-d: #e0609f; --cream: #fff7fb; --mint: #9ff0d6; --sky: #a8dcff;
+    --lilac: #c9b6ff; --ink: #4a2c4f; --marker: #3d1f45; --lcd: #c8d8a8; --lcd-ink: #2f3b22; --shadow: rgba(120, 40, 90, .25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: Nunito, system-ui, sans-serif; color: var(--ink); background: #ffe6f4; overflow-x: hidden; }
+
+  /* glitter background (canvas) + marker doodles + rhinestones */
+  #glitter { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  #doodles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .doodle { position: absolute; animation: bob ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0) rotate(var(--r0)); } to { transform: translateY(-14px) rotate(var(--r1)); } }
+
+  main { position: relative; z-index: 1; max-width: 620px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-family: DotGothic16, monospace; font-size: 2.1em; text-align: center; margin: .2em 0 0; letter-spacing: .04em;
+       color: var(--pink-d); text-shadow: 3px 3px 0 #fff, 5px 5px 0 var(--lilac); position: relative; }
+  .sub { text-align: center; margin: .4em auto 1.4em; font-size: 1.02em; background: rgba(255,255,255,.75);
+         width: fit-content; padding: 4px 14px; border-radius: 999px; }
+
+  /* the egg-shaped device */
+  .device { position: relative; margin: 0 auto; width: min(560px, 100%); padding: 0; }
+  .screen { background: var(--lcd); border-radius: 22px; padding: 16px; margin: 0 6px 18px; position: relative;
+            box-shadow: inset 0 4px 0 rgba(0,0,0,.18), 0 0 0 8px #fff, 0 0 0 11px var(--pink-d); }
+  .lcd-row { display: flex; align-items: center; gap: 14px; }
+  #pet { width: 96px; height: 96px; flex: none; }
+  #log { flex: 1; font-family: DotGothic16, monospace; color: var(--lcd-ink); font-size: 1.02em; line-height: 1.35;
+         white-space: pre-wrap; min-height: 4.2em; }
+
+  .steps { display: grid; gap: 12px; margin: 0 4px; }
+  .slot { display: flex; align-items: center; gap: 12px; background: var(--cream); border-radius: 18px; padding: 12px 14px;
+          box-shadow: 0 4px 0 #f2b9d8; transition: transform .15s, box-shadow .15s; cursor: pointer; }
+  .slot:hover { transform: translateY(-2px) rotate(-.4deg); box-shadow: 0 6px 0 #f2b9d8; }
+  .slot .num { font-family: DotGothic16, monospace; width: 34px; height: 34px; flex: none; border-radius: 50%;
+               display: grid; place-items: center; background: var(--sky); color: #2a4a66; font-size: 1.1em; }
+  .slot.opt .num { background: var(--lilac); color: #3b2a66; }
+  .slot b { display: block; }
+  .slot small { opacity: .8; }
+  .slot input { display: none; }
+  .slot .file { font-family: DotGothic16, monospace; font-size: .92em; color: #8a4f7a; display: block; margin-top: 2px; }
+  .slot.ok .num { background: var(--mint); color: #1d5a46; }
+
+  .buttons { display: flex; justify-content: center; align-items: flex-end; gap: 26px; margin-top: 22px; }
+  #go, #ugo { border: 0; border-radius: 999px; padding: 14px 30px; font: 800 1.1em Nunito, sans-serif; color: #fff;
+        background: radial-gradient(circle at 35% 25%, #ffd6ec, var(--pink) 50%, var(--pink-d)); box-shadow: 0 6px 0 #b8437f;
+        cursor: pointer; transition: transform .12s; }
+  #go:not(:disabled), #ugo:not(:disabled) { animation: pulse 1.6s ease-in-out infinite; }
+  #go:hover:not(:disabled), #ugo:hover:not(:disabled) { transform: scale(1.06); }
+  #go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #b8437f; }
+  #go:disabled, #ugo:disabled { background: #e6cfe0; box-shadow: 0 6px 0 #cfb3c6; color: #9a7f92; cursor: default; }
+  @keyframes pulse { 50% { box-shadow: 0 6px 0 #b8437f, 0 0 0 8px rgba(255,143,207,.25); } }
+
+  #out { display: grid; gap: 10px; margin: 18px 6px 0; }
+  a.dl { display: block; text-decoration: none; color: var(--ink); background: #fff;
+         border-radius: 16px; padding: 12px 14px; box-shadow: 0 4px 0 #b8e9d8; font-weight: 800; animation: pop .35s ease-out; }
+  a.dl:hover { transform: translateY(-2px); }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+
+  .card { margin-top: 30px; background: rgba(255,255,255,.82); border-radius: 22px; padding: 16px 12px 18px;
+          box-shadow: 0 0 0 3px var(--lilac), 0 6px 0 var(--shadow); }
+  .card h2 { font-family: DotGothic16, monospace; font-weight: normal; font-size: 1.5em; text-align: center; margin: 0 0 .2em;
+             color: var(--pink-d); text-shadow: 2px 2px 0 #fff, 3px 3px 0 var(--lilac); }
+  .card p, .card ol { font-size: .92em; line-height: 1.5; margin: .5em 8px; }
+  .card ol { padding-left: 1.4em; }
+  .card .steps { margin-top: 12px; }
+  .card .slot { background: #fff; }
+  .card #ulog { font-family: DotGothic16, monospace; color: var(--lcd-ink); background: var(--lcd); border-radius: 14px;
+                padding: 10px 12px; margin: 16px 6px 0; white-space: pre-wrap; min-height: 2.8em;
+                box-shadow: inset 0 3px 0 rgba(0,0,0,.18); }
+  .card #uout { display: grid; gap: 10px; margin: 14px 6px 0; }
+  .card .then { background: rgba(232, 255, 246, .9); box-shadow: 0 0 0 2px var(--mint); border-radius: 16px; padding: 8px 10px; margin: 14px 6px 0; }
+  .card .compat { background: rgba(232, 222, 255, .9); box-shadow: 0 0 0 2px var(--lilac); border-radius: 16px; padding: 8px 10px; margin: 12px 6px 0; }
+  .card .then b, .card .compat b { color: #5b3fc4; }
+
+  .note { font-size: .92em; line-height: 1.5; background: rgba(255,255,255,.82); border-radius: 16px; padding: 12px 16px; margin-top: 26px; }
+  .note b { color: var(--pink-d); }
+  .report-btn { display: inline-block; margin-top: 10px; background: var(--lilac); color: #2e1f5c; font-weight: 800;
+                text-decoration: none; padding: 8px 18px; border-radius: 999px; box-shadow: 0 4px 0 #9a83e6; }
+  .report-btn:hover { transform: translateY(-2px); }
+  .note.soon { background: rgba(232, 222, 255, .9); box-shadow: 0 0 0 2px var(--lilac); margin-top: 12px; }
+  .note.soon b { color: #5b3fc4; }
+  .note.warn { background: rgba(255, 246, 214, .9); box-shadow: 0 0 0 2px #f2c94c; margin-top: 12px; }
+  .note.warn b { color: #a45c00; }
+  footer { text-align: center; font-size: .85em; margin-top: 18px; }
+  footer span { background: rgba(255,255,255,.75); padding: 3px 12px; border-radius: 999px; }
+
+  body[data-state="idle"] #pet, body[data-state="ready"] #pet { animation: wobble 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  body[data-state="busy"] #pet { animation: shake .18s linear infinite; }
+  body[data-state="done"] #pet { animation: hop .7s ease-out 2; }
+  @keyframes wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  @keyframes shake { 25% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
+  @keyframes hop { 40% { transform: translateY(-14px); } }
+  @media (prefers-reduced-motion: reduce) { *, .doodle { animation: none !important; } }
+</style>
+</head>
+<body data-state="idle">
+<!-- shared SVG bits: the scratchy marker filters and the rhinestone -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="scratch1" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08 0.9" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="scratch2" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.1" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="G" yChannelSelector="R"/>
+    </filter>
+    <filter id="marker" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="2" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.25" result="holes"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<canvas id="glitter"></canvas>
+<div id="doodles"></div>
+<main>
+  <h1>Meets English Patcher</h1>
+  <p class="sub">An unofficial fan translation for your own Japanese Tamagotchi Meets ♡</p>
+
+  <div class="device" id="device">
+    <div class="screen" title="What the patcher is doing">
+      <div class="lcd-row">
+        <svg id="pet" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"></svg>
+        <div id="log">Waking up… the first visit downloads about 15 MB of Python for the browser.</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <label class="slot" id="slot-jp" title="Your own dump of a Japanese Meets: Fairy, Magic, Fantasy, Pastel, Sanrio or Sweets (8 MB .bin)">
+        <span class="num">1</span>
+        <span><b>Your Japanese ROM dump</b><small>.bin, 8 MB</small><span class="file" id="jp-name">tap to choose…</span></span>
+        <input type="file" id="jp" accept=".bin">
+      </label>
+      <label class="slot opt" id="slot-en" title="Optional: your own dump of an English Tamagotchi On (Fairy, Magic or Wonder Garden). The patch then uses its official English font and pictures">
+        <span class="num">2</span>
+        <span><b>Optional: an English Tamagotchi On dump</b><small>for the official English font and pictures (Fairy or Magic have them all; with Wonder Garden 12 pictures stay in Japanese)</small><span class="file" id="en-name">tap to choose…</span></span>
+        <input type="file" id="en" accept=".bin">
+      </label>
+    </div>
+
+    <div class="buttons">
+      <button id="go" disabled title="Patch your ROM (runs in this tab)">Loading…</button>
+    </div>
+
+    <div id="out"></div>
+  </div>
+
+  <section class="card" id="update">
+    <h2>Update my save</h2>
+    <p>Patched your ROM with an older version of this page? After patching again, emulators refuse your old save:
+      a Meets save (<code>game.flash</code>) holds a copy of the whole game, old translation included. This rebuilds the
+      game part of your save for the new patch and keeps your pet.</p>
+    <ol>
+      <li><b>Back up first:</b> copy your whole save folder somewhere safe (in tg18-emu-win: <code>saves\&lt;your ROM's name&gt;</code>).</li>
+      <li>Close the emulator normally (the X) while it still runs your old patched ROM, so your pet is put away into
+        <code>game.flash</code>.</li>
+    </ol>
+    <div class="steps">
+      <label class="slot" id="slot-ujp" title="The same Japanese dump you patched before (8 MB .bin)">
+        <span class="num">1</span>
+        <span><b>Your Japanese ROM dump</b><small>the same one you patched before</small><span class="file" id="ujp-name">tap to choose…</span></span>
+        <input type="file" id="ujp" accept=".bin">
+      </label>
+      <label class="slot opt" id="slot-uen" title="Optional: pick the same English Tamagotchi On dump you patch with (or none), so the save matches your new patched ROM">
+        <span class="num">2</span>
+        <span><b>Optional: your English Tamagotchi On dump</b><small>the same choice as when you patch</small><span class="file" id="uen-name">tap to choose…</span></span>
+        <input type="file" id="uen" accept=".bin">
+      </label>
+      <label class="slot" id="slot-uflash" title="Your old save: game.flash (8 MB) from your save folder. Not game.flash.json or autosave.t18s">
+        <span class="num">3</span>
+        <span><b>Your old save: game.flash</b><small>8 MB, in your save folder</small><span class="file" id="uflash-name">tap to choose…</span></span>
+        <input type="file" id="uflash">
+      </label>
+    </div>
+    <div class="buttons">
+      <button id="ugo" disabled title="Update your save for the new patch (runs in this tab)">Loading…</button>
+    </div>
+    <div id="ulog" title="What the save updater is doing">Pick your files, then press Update my save.</div>
+    <div id="uout"></div>
+    <div class="then">
+      <b>Then, in your emulator's folders:</b>
+      <ol>
+        <li>Put the new <code>_english.bin</code> in place of your old patched ROM, with <b>the same file name</b>
+          (tg18-emu-win names the save folder after the ROM file).</li>
+        <li>In the save folder, replace <code>game.flash</code> with the new one. <b>Keep</b> <code>game.flash.json</code>
+          (your toy's clock).</li>
+        <li><b>Delete</b> <code>autosave.t18s</code> (it's in your backup): it is a snapshot of the old patched game and
+          can't be updated, and without it the emulator starts from <code>game.flash</code>. Save slots
+          (<code>slot1.t18s</code> to <code>slot3.t18s</code>) made with the old patch can't be loaded any more either.</li>
+      </ol>
+    </div>
+    <div class="compat">
+      <b>Works with:</b> tg18-emu-win (the nijiiro-egg Meets/On emulator for Windows) and the Eggtomo app (coming later).
+      Other emulators may store saves differently and aren't supported.
+    </div>
+  </section>
+
+  <div class="note">
+    <b>Your files never leave your computer:</b> everything happens in this browser tab.<br>
+    You get a patched <code>.bin</code> for emulators and a <code>.tpatch</code> for the Eggtomo emulator app (coming later;
+    keep the original ROM next to it, with the same name).<br>
+    This is an unofficial fan project, not made or supported by Bandai. It contains no ROM data: you need your own dumps.
+  </div>
+  <div class="note soon" title="Work in progress: no dates yet">
+    <b>✦ Coming later:</b> a <b>Meets combo patcher</b> that turns all of your own Meets dumps into one ROM with every
+    version's characters, items and minigames together, and <b>Eggtomo</b>, an emulator app that will also run the
+    Tamagotchi Smart. Both are in progress, no dates yet ♡
+  </div>
+  <div class="note warn">
+    <b>⚠ Not tested on a real toy.</b> The patch is made and tested for emulators only. Writing any modified firmware to a
+    real Tamagotchi can stop it working (it may not start again). If you try it anyway: keep a backup of your original
+    dump, and it is entirely at your own risk.
+  </div>
+  <div class="note report">
+    <b>Found a translation error or a glitch?</b> Tell us, with a screenshot if you can: it helps fix it for everyone.
+    <a id="report" class="report-btn" href="#" target="_blank" rel="noopener"
+       title="Opens a short form on GitHub (needs a free GitHub account). Patch first and your versions are filled in for you">♡ Report a glitch</a>
+  </div>
+  <footer><span>made with ♡ by fans · the code and translation drafts were made with AI assistance, then checked by hand</span></footer>
+</main>
+
+<script>
+// ---- the pet: original pixel art (an egg, and the egg hatching a heart) ----
+const PIX = {
+  egg:   ["......####......", ".....#....#.....", "....#......#....", "....#...p..#....", "...#...ppp..#...",
+          "...#....p...#...", "..#..........#..", "..#.p.....pp.#..", "..#ppp...pppp#..", "..#.p.....pp.#..",
+          "..#..........#..", "...#...pp...#...", "...#..pppp..#...", "....##....##....", "......####......", "................"],
+  hatch: ["....hh....hh....", "...hhhh..hhhh...", "...hhhhhhhhhh...", "....hhhhhhhh....", ".....hhhhhh.....",
+          "......hhhh......", ".......hh.......", "..#.#..#..#.#.#.", "..#..#.#.#..#.#.", "..#...#.#....#..",
+          "..#..........#..", "...#...pp...#...", "...#..pppp..#...", "....##....##....", "......####......", "................"],
+};
+const COL = { "#": "#7a3d68", p: "#ff8fcf", h: "#ff5fa8" };
+function draw(name) {
+  let s = "";
+  PIX[name].forEach((row, y) => [...row].forEach((c, x) => {
+    const shell = row.indexOf("#") >= 0 && x > row.indexOf("#") && x < row.lastIndexOf("#");
+    const fill = COL[c] || (c === "." && shell ? "#fffaf2" : null);
+    if (fill) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`;
+  }));
+  document.getElementById("pet").innerHTML = s;
+}
+draw("egg");
+window.setPetState = s => { document.body.dataset.state = s; draw(s === "done" ? "hatch" : "egg"); };
+
+const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ---- glitter: a dense field of tiny flecks, a few of them glinting ----
+(function glitter() {
+  const cv = document.getElementById("glitter"), ctx = cv.getContext("2d");
+  const cols = ["#ffffff", "#ffffff", "#ff9fd6", "#8fdcff", "#c7a8ff", "#ffe36e", "#ff7fc2", "#7ff5d6", "#fbd0ff"];
+  let flecks = [], glints = [];
+  function build() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(innerWidth * innerHeight / 38);
+    flecks = Array.from({ length: n }, () => ({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), r: Math.random() < .12 ? rnd(2, 3.4) : rnd(.8, 2),
+      c: cols[(Math.random() * cols.length) | 0], a: rnd(.55, 1), s: rnd(.5, 2.5), p: rnd(0, 6.3) }));
+    glints = Array.from({ length: 60 }, () => ({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), s: rnd(5, 11), p: rnd(0, 6.3), v: rnd(.6, 1.4) }));
+  }
+  function frame(t) {
+    const w = innerWidth, h = innerHeight;
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#ffd9ee"); g.addColorStop(.5, "#f3dcff"); g.addColorStop(1, "#d8f1ff");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const k = t / 1000;
+    for (const f of flecks) {
+      ctx.globalAlpha = f.a * (motion ? .55 + .45 * Math.sin(k * f.s + f.p) : 1);
+      ctx.fillStyle = f.c; ctx.fillRect(f.x, f.y, f.r, f.r);
+    }
+    for (const q of glints) {                         // four-point glints that flare and fade
+      const a = motion ? Math.max(0, Math.sin(k * q.v + q.p)) ** 6 : .6;
+      if (a < .02) continue;
+      ctx.globalAlpha = a; ctx.fillStyle = "#fff";
+      const L = q.s * (.6 + .4 * a);
+      ctx.beginPath(); ctx.moveTo(q.x, q.y - L); ctx.lineTo(q.x + L * .18, q.y); ctx.lineTo(q.x, q.y + L);
+      ctx.lineTo(q.x - L * .18, q.y); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(q.x - L, q.y); ctx.lineTo(q.x, q.y + L * .18); ctx.lineTo(q.x + L, q.y);
+      ctx.lineTo(q.x, q.y - L * .18); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (motion) setTimeout(() => requestAnimationFrame(frame), 50); // ~20 fps is plenty for sparkle
+  }
+  build(); addEventListener("resize", build); requestAnimationFrame(frame);
+})();
+
+// ---- marker doodles: scratchy outline, colour fill slightly off-register ----
+const HEART = "M50 84 C22 64 9 48 13 32 C17 17 37 13 50 29 C63 13 83 17 87 32 C91 48 78 64 50 84 Z";
+function starPath(cx, cy, R, r, n = 5) {
+  let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R;
+    d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return d + "Z";
+}
+const STAR = starPath(50, 52, 40, 17);
+const FILLS = ["#ff8fcf", "#ffd84d", "#7fd6ff", "#b69bff", "#7ff0c4", "#ff9e7a"];
+function doodle(shape, size, fill) {
+  const d = shape === "heart" ? HEART : STAR;
+  const ox = rnd(8, 12) * (Math.random() < .5 ? -1 : 1), oy = rnd(6, 10);
+  return `<svg width="${size}" height="${size}" viewBox="-10 -10 120 120">
+    <path d="${d}" fill="${fill}" transform="translate(${ox} ${oy})" filter="url(#marker)"/>
+    <path d="${d}" fill="none" stroke="var(--marker)" stroke-width="5.5" stroke-linejoin="round" filter="url(#scratch1)"/>
+    <path d="${d}" fill="none" stroke="var(--marker)" stroke-width="2.4" stroke-linejoin="round" filter="url(#scratch2)" opacity=".8" transform="translate(1.5 -1)"/>
+  </svg>`;
+}
+(function doodles() {
+  const box = document.getElementById("doodles");
+  const spots = [[4, 8], [86, 6], [12, 34], [90, 30], [3, 62], [88, 58], [14, 86], [80, 84], [46, 94], [30, 4], [64, 3], [95, 78]];
+  spots.forEach(([x, y], i) => {
+    const el = document.createElement("div");
+    el.className = "doodle";
+    el.innerHTML = doodle(i % 3 === 1 ? "star" : "heart", rnd(44, 84), FILLS[i % FILLS.length]);
+    el.style.left = x + "vw"; el.style.top = y + "vh";
+    el.style.setProperty("--r0", rnd(-18, 8) + "deg"); el.style.setProperty("--r1", rnd(-8, 18) + "deg");
+    el.style.animationDuration = rnd(3, 6) + "s"; el.style.animationDelay = -rnd(0, 6) + "s";
+    box.appendChild(el);
+  });
+})();
+
+// ---- bug reports: GitHub issue form, prefilled with what we know ----
+// Set REPO when the site is published, e.g. "https://github.com/<user>/<repo>".
+const REPO = "https://github.com/kamuigakai/meets-english-patcher";
+const PATCHER_VERSION = document.querySelector('meta[name="patcher-version"]')?.content || "";
+const report = { version: "", english: "" };
+function reportLink() {
+  const a = document.getElementById("report");
+  if (!REPO) { a.removeAttribute("href"); a.title = "The report form opens here once the site is published"; return; }
+  const q = new URLSearchParams({ template: "glitch.yml" });
+  if (report.version) q.set("version", report.version);
+  if (report.english) q.set("english", report.english);
+  if (PATCHER_VERSION) q.set("patch", PATCHER_VERSION);
+  a.href = REPO + "/issues/new?" + q;
+}
+window.setReportInfo = (jp, en) => { report.version = jp; report.english = en; reportLink(); };
+reportLink();
+
+// ---- show the chosen file names in the slots ----
+for (const id of ["jp", "en", "ujp", "uen", "uflash"]) {
+  document.getElementById(id).addEventListener("change", e => {
+    const f = e.target.files[0];
+    document.getElementById(id + "-name").textContent = f ? f.name : "tap to choose…";
+    document.getElementById("slot-" + id).classList.toggle("ok", !!f);
+  });
+}
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script src="patcher.js"></script>
+</body>
+</html>
