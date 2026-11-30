@@ -141,11 +141,14 @@ def put_sheet(rom, h, w, new_cells, keep_count=True):
 # (backup_font.COMBOS). pair -> code, set by tg18_patch when its katakana sheets hold the
 # combos; None = a '{KA}' is spelled out as the two plain letters.
 COMBO_CODES = None
+# condensed words: '{PRINCESS PALACE}' = the word's cells (backup_font.WORDS); word -> codes, set
+# by tg18_patch with the combos; None = the word is spelled out in plain letters.
+WORD_CODES = None
 
 
 def encode(text):
     """English -> codes. '/' = new line, '[XX]' = raw code 0x04XX (icons etc.), '{KA}' = a
-    letter combo (see COMBO_CODES)."""
+    letter combo (see COMBO_CODES), '{SOME WORDS}' = a condensed word (see WORD_CODES)."""
     out = b""
     i = 0
     while i < len(text):
@@ -154,6 +157,15 @@ def encode(text):
         if ch == "[" and text[i + 2:i + 3] == "]":
             out += bytes([4, int(text[i:i + 2], 16)])
             i += 3
+            continue
+        if ch == "{" and text.find("}", i) > i + 2:
+            import backup_font
+            j = text.find("}", i)
+            word = text[i:j].upper()
+            if word not in backup_font.WORDS:
+                raise ValueError("no condensed word %r" % word)
+            i = j + 1
+            out += b"".join(bytes([4, c]) for c in WORD_CODES[word]) if WORD_CODES else encode(word)[:-2]
             continue
         if ch == "{" and text[i + 2:i + 3] == "}":
             import backup_font

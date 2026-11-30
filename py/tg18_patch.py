@@ -194,8 +194,22 @@ def main():
     def pick(big, kind, i):
         return ({"latin": lb, "digits": db, "punct": pb} if big else {"latin": ls, "digits": ds, "punct": ps})[kind][i]
 
-    big = [pick(True, k, i) for k, i in B.CHARS] + [bytes(70)] * (80 - len(B.CHARS))
-    small = [pick(False, k, i) for k, i in B.CHARS] + [bytes(36)] * (80 - len(B.CHARS))
+    big = [pick(True, k, i) for k, i in B.CHARS]
+    small = [pick(False, k, i) for k, i in B.CHARS]
+    if NAME_COMBOS:
+        # condensed words (backup_font.WORDS): their cells at their codes, after the combos in the
+        # katakana sheets, then after our characters in the hiragana sheets
+        import backup_font
+        words = word_codes(len(backup_font.COMBOS))
+        cb, cs = backup_font.combo_cells(True), backup_font.combo_cells(False)
+        for w, codes in words.items():
+            for c, kb, ks in zip(codes, backup_font.word_cells(w, True), backup_font.word_cells(w, False)):
+                sb, ss, first = (big, small, 1) if c <= 0x50 else (cb, cs, 0x77)
+                assert len(sb) == c - first
+                sb.append(kb)
+                ss.append(ks)
+    big += [bytes(70)] * (80 - len(big))
+    small += [bytes(36)] * (80 - len(small))
     B.put_sheet(rom, p["hira_b"], 10, big)
     B.put_sheet(rom, p["hira_s"], 8, small)
     B.put_sheet(rom, p["latin_b"], 10, lb[:26])
@@ -205,9 +219,10 @@ def main():
     if NAME_COMBOS:
         # the katakana sheets (codes 77-C7, unused by our English) hold the picker's letter combos
         import backup_font
-        B.put_sheet(rom, p["kata_b"], 10, backup_font.combo_cells(True) + [bytes(70)] * (81 - len(backup_font.COMBOS)))
-        B.put_sheet(rom, p["kata_s"], 8, backup_font.combo_cells(False) + [bytes(36)] * (81 - len(backup_font.COMBOS)))
+        B.put_sheet(rom, p["kata_b"], 10, cb + [bytes(70)] * (81 - len(cb)))
+        B.put_sheet(rom, p["kata_s"], 8, cs + [bytes(36)] * (81 - len(cs)))
         B.COMBO_CODES = {c: 0x77 + i for i, c in enumerate(backup_font.COMBOS)}  # '{KA}' in the English
+        B.WORD_CODES = words  # '{PRINCESS PALACE}' in the English
     for name, (off, old, new) in p["sites"].items():
         rom[off:off + len(new) // 2] = bytes.fromhex(new)
 
@@ -301,6 +316,8 @@ def main():
     print("name picker: %s, name suffix copies: %d" % ("%d English rows" % rows if rows else "NOT FOUND",
                                                        apply_suffix_copies(rom, orig, refs_of, tm)))
     print("family photo copy: %d" % apply_family_copy(rom, orig, refs_of))
+    free, n = apply_letter_lines(rom, orig, free, p)
+    print("letter screen lines: %d" % n)
     n = apply_code_tweaks(rom, orig, en is not None)
     if n:
         print("gameplay tweaks: %d applied" % n)
@@ -382,6 +399,21 @@ PICKER_ROW0 = "04010402040304040405046c042f0430043104320433046cfffe"  # あい�
 NAME_COMBOS = os.environ.get("TG18_COMBOS", "1") != "0"
 # The baby-name check screen shows the name without the TCHI suffix (see apply_suffix_copies).
 CHECK_NAME_ONLY = os.environ.get("TG18_CHECK_NAME_ONLY", "1") != "0"
+
+
+def word_codes(n_combos):
+    """Codes for the condensed words' cells (backup_font.WORDS), in order: the katakana sheets'
+    codes after the combos (up to 0xC7), then the hiragana sheets' after our characters (up to
+    0x50). Both are unused by our English (a Japanese name from a linked toy shows them as marks)."""
+    import backup_font
+    free = list(range(0x77 + n_combos, 0xC8)) + list(range(len(B.CHARS) + 1, 0x51))
+    out = {}
+    for w in backup_font.WORDS:
+        n = backup_font.word_len(w)
+        if len(free) < n:
+            sys.exit("no codes left for the condensed word %r" % w)
+        out[w], free = free[:n], free[n:]
+    return out
 
 
 def apply_picker(rom, orig):
@@ -479,6 +511,38 @@ def apply_family_copy(rom, orig, refs_of):
     return n
 
 
+# Letter screen (EDIT MSG): five 8-letter lines one after the other in memory with no end marks, drawn
+# with 'at most 8 letters'. The draw_cap site drops that limit (English names are longer), so a line
+# ran on into the next ones: past the right edge, back in from the left as garbled inverse blocks.
+# That loop's draw pointer goes to a stub that copies one line (8 letters + end mark) and draws the copy.
+LETTER_LOOP = bytes.fromhex("08230293073b0193089b0093c0233521")
+LETTER_STUB = bytes.fromhex(
+    "f0b5" "88b0" "0d9c" "0e9d" "0195" "03ad" "0095" "0826" "0296"  # push; sub sp,#32; text, size -> own args
+    "2788" "2f80" "0234" "0235" "013e" "f9d1" "2e80"                # copy 8 letters, end mark
+    "034c" "00f007f8" "08b0" "f0bc" "02bc" "0847")                  # call the draw routine; return
+
+
+def apply_letter_lines(rom, orig, free, p):
+    hits = [m.start() for m in re.finditer(re.escape(LETTER_LOOP), orig[:p["ref_area"]])]
+    if len(hits) != 1:
+        return free, 0
+    at = hits[0] + len(LETTER_LOOP)  # ldr r6, [pc, #..]
+    h = struct.unpack_from("<H", orig, at)[0]
+    lit = ((at + 4) & ~3) + (h & 0xFF) * 4
+    users = [i for i in range(lit - 1020 & ~1, lit, 2) if struct.unpack_from("<H", orig, i)[0] >> 11 == 9
+             and ((i + 4) & ~3) + (struct.unpack_from("<H", orig, i)[0] & 0xFF) * 4 == lit]
+    if h >> 8 != 0x4E or users != [at]:
+        return free, 0
+    stub = LETTER_STUB + bytes(-len(LETTER_STUB) % 4)
+    draw = struct.unpack_from("<I", orig, lit)[0]
+    code = stub + struct.pack("<I", draw) + bytes.fromhex("2047")  # literal; bx r4
+    if free + len(code) > p["free"][1]:
+        return free, 0
+    rom[free:free + len(code)] = code
+    struct.pack_into("<I", rom, lit, 0x20000000 + free + 1)
+    return (free + len(code) + 3) & ~3, 1
+
+
 def apply_code_tweaks(rom, orig, have_en=True):
     key = hashlib.sha1(bytes(orig[:0x100000])).hexdigest()[:16]
     n = 0
@@ -521,6 +585,7 @@ def apply_images(rom, orig, en, free, p):
                 continue
             if len(b) <= ln:
                 rom[off:off + min(len(b), room)] = b[:room]
+                edit_en_image(rom, emd, off)
                 done += 1
                 continue
             refs = []
@@ -535,12 +600,31 @@ def apply_images(rom, orig, en, free, p):
                 fallback.add(jm)
                 continue
             rom[free:free + len(b)] = b
+            edit_en_image(rom, emd, free)
             for r in refs:
                 struct.pack_into("<I", rom, r, 0x20000000 + free)
             free = (free + len(b) + 3) & ~3
             moved += 1
     print("images: %d replaced, %d moved, %d not in this English dump" % (done, moved, missing))
     return free, fallback
+
+
+# Small fixes drawn over an official English image after it is placed (recipe ops, see
+# image_recipes.py; our own pixels only), keyed by the English image's md5.
+EN_IMAGE_EDITS = {
+    # letter screen header (the Japanese says 'unsent'): the official image reads UNSEND; its D becomes
+    # the font's own T (bar 8x2, stem 2 px at +3), so it reads UNSENT. The game draws this image
+    # 4 px early (px_shift), the ops use the picture as shown.
+    "2c7a6a118b4eddeb2b5c1d5adf122e9c": [{"px_shift": 4}, {"clear": [50, 0, 10, 14], "index": 0},
+                                         {"clear": [50, 1, 8, 2], "index": 1}, {"clear": [53, 1, 2, 12], "index": 1}],
+}
+
+
+def edit_en_image(rom, emd, at):
+    ops = EN_IMAGE_EDITS.get(emd)
+    if ops:
+        import image_recipes as IR
+        IR.apply_one(rom, bytes(rom), "en", {"ops": ops}, TR, fonts={"small": None}, off=at)
 
 
 def write_tpatch(old, new, path, p):

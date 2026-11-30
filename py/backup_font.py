@@ -1330,6 +1330,8 @@ COMBO_BIG = {
     "N": "X..X|XX.X|XX.X|X.XX|X.XX|X..X", "P": "XXX.|X..X|X..X|XXX.|X...|X...",
     "R": "XXX.|X..X|X..X|XXX.|X.X.|X..X", "S": ".XXX|X...|.XX.|...X|...X|XXX.",
     "M": "X...X|XX.XX|X.X.X|X...X|X...X|X...X", "W": "X...X|X...X|X...X|X.X.X|XX.XX|X...X",
+    # for WORDS only (no combo uses them)
+    "G": ".XXX|X...|X...|X.XX|X..X|.XXX", "V": "X.X|X.X|X.X|X.X|.X.|.X.", "!": "X|X|X|X|.|X", " ": "..",
 }
 COMBO_SMALL = {
     "A": ".X.|X.X|X.X|XXX|X.X|X.X|X.X|X.X", "B": "XX.|X.X|X.X|XX.|X.X|X.X|X.X|XX.",
@@ -1342,6 +1344,8 @@ COMBO_SMALL = {
     "S": ".XX|X..|X..|.X.|..X|..X|..X|XX.", "T": "XXX|.X.|.X.|.X.|.X.|.X.|.X.|.X.",
     "U": "X.X|X.X|X.X|X.X|X.X|X.X|X.X|XXX", "W": "X.X|X.X|X.X|X.X|X.X|XXX|XXX|X.X",
     "Y": "X.X|X.X|X.X|.X.|.X.|.X.|.X.|.X.",
+    "G": ".XX|X..|X..|X..|X.X|X.X|X.X|.XX", "V": "X.X|X.X|X.X|X.X|X.X|X.X|.X.|.X.", "!": "X|X|X|X|X|X|.|X",
+    " ": "..",
 }
 # picker rows (in this order after the A-Z / digit / symbol rows); the combos' codes follow the list
 COMBO_ROWS = [["KA", "KI", "KU", "KE", "KO", "SA", "SU", "SE", "SO"],
@@ -1382,6 +1386,54 @@ def combo_cells(big_font, ink=1):
         for row in combo_grid(pair, big_font):
             for x in range(0, len(row), 2):
                 b.append(row[x] * ink | (row[x + 1] * ink) << 4)
+        out.append(bytes(b))
+    return out
+
+
+# Condensed WORDS: a place name or line too long for its box, written as one strip of the combo
+# letters (2 px apart in the big font, 1 px in the small) cut into consecutive character cells, so
+# 'PRINCESS PALACE' takes 9 cells instead of 15. '{PRINCESS PALACE}' in a translation; the cells go
+# into the font's unused codes (tg18_patch.word_codes), only for the words listed here.
+WORDS = ["PRINCESS PALACE", "WAGASHI VILLAGE", "CONGRATS!"]
+
+
+def word_strip(word, big_font):
+    """The word as columns of 0/1 (cell height: big 14, small 9)."""
+    art = COMBO_BIG if big_font else COMBO_SMALL
+    h, top, gap = (14, 2, 2) if big_font else (9, 1, 1)
+    cols = []
+    for i, ch in enumerate(word):
+        g = art[ch].split("|")
+        for x in range(len(g[0])):
+            col = [0] * h
+            for y, r in enumerate(g):
+                if r[x] == "X":
+                    for yy in ((top + 2 * y, top + 2 * y + 1) if big_font else (top + y,)):
+                        col[yy] = 1
+            cols.append(col)
+        if i < len(word) - 1:
+            cols += [[0] * h for _ in range(gap)]
+    return cols
+
+
+def word_len(word):
+    """Cells the word takes (its big strip, 10 px cells; the small strip always fits them)."""
+    return -(-len(word_strip(word, True)) // 10)
+
+
+def word_cells(word, big_font, ink=1):
+    """4 bpp cells of the word (word_len of them), in order."""
+    w, n = (10 if big_font else 8), word_len(word)
+    cols = word_strip(word, big_font)
+    assert len(cols) <= n * w, (word, big_font)
+    cols += [[0] * len(cols[0]) for _ in range(n * w - len(cols))]
+    out = []
+    for k in range(n):
+        part = cols[k * w:(k + 1) * w]
+        b = bytearray()
+        for y in range(len(part[0])):
+            for x in range(0, w, 2):
+                b.append(part[x][y] * ink | (part[x + 1][y] * ink) << 4)
         out.append(bytes(b))
     return out
 
