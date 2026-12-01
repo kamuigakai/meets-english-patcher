@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="patcher-version" content="2026-11-30">
+<meta name="patcher-version" content="2026-12-01">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meets English Patcher (unofficial fan translation)</title>
 <meta name="description" content="Free browser patcher that translates your own Japanese Tamagotchi Meets ROM dump (Fairy, Magic, Fantasy, Pastel, Sanrio, Sweets) into English. Runs in your browser; no ROMs are uploaded or shared.">
@@ -12,107 +12,152 @@
 <meta property="og:url" content="https://kamuigakai.github.io/meets-english-patcher/">
 <link rel="canonical" href="https://kamuigakai.github.io/meets-english-patcher/">
 <meta name="google-site-verification" content="10WZiZyKIwWKs4OMmQWM7C-DN4VJKaLk4kPzeUy98nE" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
+  /* pixel theme: the care guide's palette and plates; the font is ours (make_pixel_font.py) */
+  @font-face { font-family: Pixel; src: url(pixel.woff2) format("woff2"); font-display: swap; }
   :root {
-    --pink: #ff8fcf; --pink-d: #e0609f; --cream: #fff7fb; --mint: #9ff0d6; --sky: #a8dcff;
-    --lilac: #c9b6ff; --ink: #4a2c4f; --marker: #3d1f45; --lcd: #c8d8a8; --lcd-ink: #2f3b22; --shadow: rgba(120, 40, 90, .25);
+    color-scheme: light;   /* one theme on purpose: the plates are drawn for light */
+    --ink: #000062; --paper: #fffaec; --cream: #ffeebe; --pink: #ff96c8; --hot: #f03c96; --chk: #f8bddb; --chk-l: #fff2f8;
+    --gold: #ffce3c; --lilac: #c4b0ff; --lilac-l: #e7dfff; --grey: #d6cee2; --grey-l: #e6e2ee; --accent: #b0005e; --marker: #3d1f45; --dim: #54507a;
+    --px: 3px;
+    --pixel: Pixel, "Segoe UI", system-ui, sans-serif;   /* titles, buttons, labels; sharp at multiples of 10 px */
+    --read: var(--pixel); --read-size: 1.25rem; --read-line: 1.4;   /* paragraphs */
+    --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='80' viewBox='0 0 9 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h2v1h1v-1h2v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-2h1v-1h1z'/%3E%3Cpath fill='%23f03c96' d='M2 1h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z'/%3E%3Cpath fill='%23fff' d='M2 2h1v1h-1z'/%3E%3C/svg%3E");
+    --p-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23c4b0ff' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3Cpath fill='%23e7dfff' d='M3 2h3v1h-3z'/%3E%3Cpath fill='%239384d8' d='M3 6h3v1h-3z'/%3E%3Cpath fill='%23fffaec' d='M4 3h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+    --p-lilac: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23c4b0ff' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3Cpath fill='%23e7dfff' d='M3 2h3v1h-3z'/%3E%3Cpath fill='%239384d8' d='M3 6h3v1h-3z'/%3E%3Cpath fill='%23e7dfff' d='M4 3h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+    --p-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23f03c96' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3Cpath fill='%23f9b1d5' d='M3 2h3v1h-3z'/%3E%3Cpath fill='%23b42d89' d='M3 6h3v1h-3z'/%3E%3Cpath fill='%23ff96c8' d='M4 3h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+    --p-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23ffce3c' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3Cpath fill='%23ffebb1' d='M3 2h3v1h-3z'/%3E%3Cpath fill='%23bf9a46' d='M3 6h3v1h-3z'/%3E%3Cpath fill='%23ffeebe' d='M4 3h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+    --p-sel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23f03c96' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3Cpath fill='%23f9b1d5' d='M3 2h3v1h-3z'/%3E%3Cpath fill='%23b42d89' d='M3 6h3v1h-3z'/%3E%3Cpath fill='%23ffce3c' d='M4 3h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+    --p-grey: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23000062' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23d6cee2' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3Cpath fill='%23efebf3' d='M3 2h3v1h-3z'/%3E%3Cpath fill='%23a09ac2' d='M3 6h3v1h-3z'/%3E%3Cpath fill='%23e6e2ee' d='M4 3h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; font-synthesis: none; }
   html, body { margin: 0; min-height: 100%; }
-  body { font-family: Nunito, system-ui, sans-serif; color: var(--ink); background: #ffe6f4; overflow-x: hidden; }
+  body { font: var(--read-size)/var(--read-line) var(--read); color: var(--ink); overflow-wrap: anywhere;
+         background: repeating-conic-gradient(var(--chk) 0 25%, var(--chk-l) 0 50%) 0 0 / 56px 56px; overflow-x: hidden; }
+  code { font-size: .92em; background: var(--lilac-l); padding: 0 3px; }
 
-  /* glitter background (canvas) + marker doodles + rhinestones */
+  /* pink glitter checkerboard (canvas) + marker hearts and stars */
   #glitter { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
   #doodles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
   .doodle { position: absolute; animation: bob ease-in-out infinite alternate; }
   @keyframes bob { from { transform: translateY(0) rotate(var(--r0)); } to { transform: translateY(-14px) rotate(var(--r1)); } }
 
-  main { position: relative; z-index: 1; max-width: 620px; margin: 0 auto; padding: 28px 18px 60px; }
-  h1 { font-family: DotGothic16, monospace; font-size: 2.1em; text-align: center; margin: .2em 0 0; letter-spacing: .04em;
-       color: var(--pink-d); text-shadow: 3px 3px 0 #fff, 5px 5px 0 var(--lilac); position: relative; }
-  .sub { text-align: center; margin: .4em auto 1.4em; font-size: 1.02em; background: rgba(255,255,255,.75);
-         width: fit-content; padding: 4px 14px; border-radius: 999px; }
+  /* a pixel plate: dark outline with stepped corners, two-tone edge, fill */
+  h1, .screen, .slot, .num, #go, #ugo, a.dl, .card, #ulog, .then, .compat, .note, .report-btn, .sub, footer span {
+    border: calc(var(--px) * 4) solid transparent; border-image: var(--plate) 40 fill / 1 stretch; image-rendering: pixelated;
+    background: var(--fill) padding-box; }
+  h1, .screen, .slot, .num, #go, #ugo, a.dl, .card h2, #log, #ulog, .file, .report-btn, .sub, footer {
+    font-family: var(--pixel); font-size: 1.25rem; font-weight: 400; line-height: 1.3; font-synthesis: none; }
 
-  /* the egg-shaped device */
-  .device { position: relative; margin: 0 auto; width: min(560px, 100%); padding: 0; }
-  .screen { background: var(--lcd); border-radius: 22px; padding: 16px; margin: 0 6px 18px; position: relative;
-            box-shadow: inset 0 4px 0 rgba(0,0,0,.18), 0 0 0 8px #fff, 0 0 0 11px var(--pink-d); }
-  .lcd-row { display: flex; align-items: center; gap: 14px; }
+  main { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { --plate: var(--p-pink); --fill: var(--pink); position: relative; margin: 0; padding: 10px 44px; text-align: center;
+       font-size: 2.5rem; line-height: 1.1; }
+  h1::after { content: ""; position: absolute; right: 8px; top: calc(50% - 12px); width: 27px; height: 24px;
+              background: var(--heart) 0 0 / 100% 100%; animation: beat 2.4s ease-in-out infinite alternate; }
+  @keyframes beat { from { transform: translateY(3px); } to { transform: translateY(-4px); } }
+  .sub { --plate: var(--p-paper); --fill: var(--paper); --px: 2px; text-align: center; margin: 12px auto 22px; width: fit-content; padding: 0 8px; text-wrap: balance; }
+
+  .device { position: relative; }
+  .screen { --plate: var(--p-lilac); --fill: var(--lilac-l); padding: 8px; margin: 0 0 16px; }
+  .lcd-row { display: flex; align-items: center; gap: 16px; }
   #pet { width: 96px; height: 96px; flex: none; }
-  #log { flex: 1; font-family: DotGothic16, monospace; color: var(--lcd-ink); font-size: 1.02em; line-height: 1.35;
-         white-space: pre-wrap; min-height: 4.2em; }
+  #log { flex: 1; min-width: 0; white-space: pre-wrap; min-height: 4.2em; }
 
-  .steps { display: grid; gap: 12px; margin: 0 4px; }
-  .slot { display: flex; align-items: center; gap: 12px; background: var(--cream); border-radius: 18px; padding: 12px 14px;
-          box-shadow: 0 4px 0 #f2b9d8; transition: transform .15s, box-shadow .15s; cursor: pointer; }
-  .slot:hover { transform: translateY(-2px) rotate(-.4deg); box-shadow: 0 6px 0 #f2b9d8; }
-  .slot .num { font-family: DotGothic16, monospace; width: 34px; height: 34px; flex: none; border-radius: 50%;
-               display: grid; place-items: center; background: var(--sky); color: #2a4a66; font-size: 1.1em; }
-  .slot.opt .num { background: var(--lilac); color: #3b2a66; }
-  .slot b { display: block; }
-  .slot small { opacity: .8; }
-  .slot input { display: none; }
-  .slot .file { font-family: DotGothic16, monospace; font-size: .92em; color: #8a4f7a; display: block; margin-top: 2px; }
-  .slot.ok .num { background: var(--mint); color: #1d5a46; }
+  /* the progress bar: a block of cells stepping along while it loads or patches, full when there is something to save.
+     Only transform moves, so it keeps going while Python holds the page. */
+  .screen, #ulog { position: relative; --in-x: 8px; --in-y: 8px; }
+  .card #ulog { --in-y: 4px; }
+  .screen::after, #ulog::after { content: ""; display: block; box-sizing: content-box; height: 18px; margin-top: 10px; border: 3px solid var(--ink); background: var(--paper); }
+  .screen::before, #ulog::before { content: ""; display: none; position: absolute; height: 18px; left: calc(var(--in-x) + 3px); bottom: calc(var(--in-y) + 3px);
+    width: calc((100% - 2 * var(--in-x) - 6px) / 4); background: linear-gradient(90deg, var(--hot) 75%, var(--paper) 0) 0 0 / calc(100% / 9) 100%;
+    animation: run 1.8s steps(12) infinite alternate; }
+  #ulog::after { display: none; }
+  @keyframes run { to { transform: translateX(300%); } }
+  body[data-state="idle"] .screen::before, body[data-state="busy"]:has(#go:disabled) .screen::before,
+  body[data-state="busy"]:has(#ugo:disabled) #ulog::before, body[data-state="busy"]:has(#ugo:disabled) #ulog::after, body:has(#uout a) #ulog::after { display: block; }
+  body:has(#out a) .screen::after, body:has(#uout a) #ulog::after { background: linear-gradient(90deg, var(--hot) 75%, var(--paper) 0) 0 0 / calc(100% / 36) 100%; }
 
-  .buttons { display: flex; justify-content: center; align-items: flex-end; gap: 26px; margin-top: 22px; }
-  #go, #ugo { border: 0; border-radius: 999px; padding: 14px 30px; font: 800 1.1em Nunito, sans-serif; color: #fff;
-        background: radial-gradient(circle at 35% 25%, #ffd6ec, var(--pink) 50%, var(--pink-d)); box-shadow: 0 6px 0 #b8437f;
-        cursor: pointer; transition: transform .12s; }
-  #go:not(:disabled), #ugo:not(:disabled) { animation: pulse 1.6s ease-in-out infinite; }
-  #go:hover:not(:disabled), #ugo:hover:not(:disabled) { transform: scale(1.06); }
-  #go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #b8437f; }
-  #go:disabled, #ugo:disabled { background: #e6cfe0; box-shadow: 0 6px 0 #cfb3c6; color: #9a7f92; cursor: default; }
-  @keyframes pulse { 50% { box-shadow: 0 6px 0 #b8437f, 0 0 0 8px rgba(255,143,207,.25); } }
+  .steps { display: grid; gap: 10px; }
+  .slot { --plate: var(--p-paper); --fill: var(--paper); position: relative; display: flex; align-items: center; gap: 12px; padding: 4px 6px;
+          cursor: pointer; transition: transform .15s; }
+  .slot > span:nth-child(2) { min-width: 0; }
+  .slot .num { --plate: var(--p-lilac); --fill: var(--lilac-l); --px: 2px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+  .slot b { display: block; font-weight: 400; }
+  .slot small { display: block; font: 1.25rem/1.3 var(--read); color: var(--dim); }
+  .slot .file { display: block; color: var(--accent); margin-top: 2px; }
+  .slot.ok { --plate: var(--p-gold); --fill: var(--cream); }
+  .slot.ok .num { --plate: var(--p-sel); --fill: var(--gold); }
+  .slot.ok small { color: var(--ink); }
+  .slot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+  .slot:hover { transform: translateY(-3px); }
+  .slot:active { transform: translateY(1px); }
 
-  #out { display: grid; gap: 10px; margin: 18px 6px 0; }
-  a.dl { display: block; text-decoration: none; color: var(--ink); background: #fff;
-         border-radius: 16px; padding: 12px 14px; box-shadow: 0 4px 0 #b8e9d8; font-weight: 800; animation: pop .35s ease-out; }
-  a.dl:hover { transform: translateY(-2px); }
-  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .buttons { display: flex; justify-content: center; margin-top: 18px; }
+  #go, #ugo { --plate: var(--p-sel); --fill: var(--gold); padding: 8px 26px; color: var(--ink); cursor: pointer; transition: transform .12s;
+              min-width: 190px; max-width: 100%; }
+  #go:hover:not(:disabled), #ugo:hover:not(:disabled) { transform: translateY(-3px); }
+  #go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(3px); }
+  #go:disabled, #ugo:disabled { --plate: var(--p-grey); --fill: var(--grey-l); color: var(--dim); cursor: default; }
 
-  .card { margin-top: 30px; background: rgba(255,255,255,.82); border-radius: 22px; padding: 16px 12px 18px;
-          box-shadow: 0 0 0 3px var(--lilac), 0 6px 0 var(--shadow); }
-  .card h2 { font-family: DotGothic16, monospace; font-weight: normal; font-size: 1.5em; text-align: center; margin: 0 0 .2em;
-             color: var(--pink-d); text-shadow: 2px 2px 0 #fff, 3px 3px 0 var(--lilac); }
-  .card p, .card ol { font-size: .92em; line-height: 1.5; margin: .5em 8px; }
-  .card ol { padding-left: 1.4em; }
+  #out, #uout { display: grid; gap: 10px; margin: 14px 0 0; }
+  a.dl { --plate: var(--p-gold); --fill: var(--cream); color: var(--ink); text-decoration: none; padding: 4px 8px; min-width: 0;
+         transition: transform .15s; animation: rise .3s ease-out; }
+  a.dl small { font: 1.25rem/1.3 var(--read); }
+  a.dl:hover, .report-btn:hover { transform: translateY(-3px); }
+  a.dl:active, .report-btn:active { transform: translateY(2px); }
+  @keyframes rise { from { transform: translateY(8px); } }
+
+  .card { --plate: var(--p-lilac); --fill: var(--lilac-l); margin-top: 30px; padding: 8px; }
+  .card h2 { font-size: 1.875rem; line-height: 1.15; text-align: center; margin: 4px 0 .5em; text-wrap: balance; }
+  .card p, .card ol, .card ul { margin: .6em 4px; }
+  .card ol, .card ul, .note ul { padding-left: 1.4em; }
   .card .steps { margin-top: 12px; }
-  .card .slot { background: #fff; }
-  .card #ulog { font-family: DotGothic16, monospace; color: var(--lcd-ink); background: var(--lcd); border-radius: 14px;
-                padding: 10px 12px; margin: 16px 6px 0; white-space: pre-wrap; min-height: 2.8em;
-                box-shadow: inset 0 3px 0 rgba(0,0,0,.18); }
-  .card #uout { display: grid; gap: 10px; margin: 14px 6px 0; }
-  .card .then { background: rgba(232, 255, 246, .9); box-shadow: 0 0 0 2px var(--mint); border-radius: 16px; padding: 8px 10px; margin: 14px 6px 0; }
-  .card .compat { background: rgba(232, 222, 255, .9); box-shadow: 0 0 0 2px var(--lilac); border-radius: 16px; padding: 8px 10px; margin: 12px 6px 0; }
-  .card .then b, .card .compat b { color: #5b3fc4; }
+  .card code { background: var(--paper); }
+  .card #ulog { --plate: var(--p-paper); --fill: var(--paper); padding: 4px 8px; margin: 16px 0 0; white-space: pre-wrap; min-height: 2.8em; }
+  .card .then, .card .compat { --plate: var(--p-paper); --fill: var(--paper); --px: 2px; padding: 6px 10px; margin: 14px 0 0; }
+  .card .then code { background: var(--lilac-l); }
+  .card .then b, .card .compat b, .note b { color: var(--accent); }
 
-  .note { font-size: .92em; line-height: 1.5; background: rgba(255,255,255,.82); border-radius: 16px; padding: 12px 16px; margin-top: 26px; }
-  .note b { color: var(--pink-d); }
-  .report-btn { display: inline-block; margin-top: 10px; background: var(--lilac); color: #2e1f5c; font-weight: 800;
-                text-decoration: none; padding: 8px 18px; border-radius: 999px; box-shadow: 0 4px 0 #9a83e6; }
-  .report-btn:hover { transform: translateY(-2px); }
-  .note.soon { background: rgba(232, 222, 255, .9); box-shadow: 0 0 0 2px var(--lilac); margin-top: 12px; }
-  .note.soon b { color: #5b3fc4; }
-  .note.warn { background: rgba(255, 246, 214, .9); box-shadow: 0 0 0 2px #f2c94c; margin-top: 12px; }
-  .note.warn b { color: #a45c00; }
-  footer { text-align: center; font-size: .85em; margin-top: 18px; }
-  footer span { background: rgba(255,255,255,.75); padding: 3px 12px; border-radius: 999px; }
+  .note { --plate: var(--p-paper); --fill: var(--paper); padding: 4px 10px; margin-top: 16px; }
+  .note.soon { --plate: var(--p-lilac); --fill: var(--lilac-l); }
+  .note.warn { --plate: var(--p-gold); --fill: var(--cream); }
+  .note ul { margin: .4em 0; }
+  .note li { margin: .25em 0; }
+  summary { cursor: pointer; padding: 4px 0; width: fit-content; }
+  summary b { font: 400 1.25rem/1.3 var(--pixel); }
+  .report-btn { --plate: var(--p-sel); --fill: var(--gold); display: inline-block; margin: 8px 0 2px; color: var(--ink); text-decoration: none;
+                padding: 2px 16px; transition: transform .12s; }
+  footer { text-align: center; margin-top: 20px; }
+  footer span { --plate: var(--p-paper); --fill: var(--paper); --px: 2px; display: inline-block; padding: 0 8px; }
 
-  body[data-state="idle"] #pet, body[data-state="ready"] #pet { animation: wobble 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
-  body[data-state="busy"] #pet { animation: shake .18s linear infinite; }
+  /* keyboard focus: dark ring with a white one, visible on every fill */
+  a:focus-visible, button:focus-visible, summary:focus-visible, .slot:has(input:focus-visible) {
+    outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 8px #fff; }
+
+  body[data-state="idle"] #pet, body[data-state="ready"] #pet { animation: beat 2.4s ease-in-out infinite alternate; }
+  body[data-state="busy"] #pet { animation: beat 1s ease-in-out infinite alternate; }
   body[data-state="done"] #pet { animation: hop .7s ease-out 2; }
-  @keyframes wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
-  @keyframes shake { 25% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
-  @keyframes hop { 40% { transform: translateY(-14px); } }
-  @media (prefers-reduced-motion: reduce) { *, .doodle { animation: none !important; } }
+  @keyframes hop { 40% { transform: translateY(-12px); } }
+
+  @media (max-width: 620px) {
+    :root { --px: 2px; }
+    main { padding: 14px 10px 40px; }
+    h1 { font-size: 1.875rem; padding: 8px 34px; }
+    .card h2 { font-size: 1.25rem; line-height: 1.3; }
+    .lcd-row { gap: 10px; }
+    #pet { width: 64px; height: 64px; }
+    .slot { gap: 8px; padding: 2px; }
+    .card { padding: 2px; }
+    .note { padding: 2px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .slot:hover, .slot:active, #go:hover, #go:active, #ugo:hover, #ugo:active, a.dl:hover, a.dl:active, .report-btn:hover, .report-btn:active { transform: none !important; }
+  }
 </style>
 </head>
 <body data-state="idle">
-<!-- shared SVG bits: the scratchy marker filters and the rhinestone -->
+<!-- shared SVG bits: the scratchy marker filters -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <filter id="scratch1" x="-10%" y="-10%" width="120%" height="120%">
@@ -130,8 +175,8 @@
     </filter>
   </defs>
 </svg>
-<canvas id="glitter"></canvas>
-<div id="doodles"></div>
+<canvas id="glitter" aria-hidden="true"></canvas>
+<div id="doodles" aria-hidden="true"></div>
 <main>
   <h1>Meets English Patcher</h1>
   <p class="sub">An unofficial fan translation for your own Japanese Tamagotchi Meets ♡</p>
@@ -140,7 +185,7 @@
     <div class="screen" title="What the patcher is doing">
       <div class="lcd-row">
         <svg id="pet" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"></svg>
-        <div id="log">Waking up… the first visit downloads about 15 MB of Python for the browser.</div>
+        <div id="log" role="status">Waking up… the first visit downloads about 15 MB of Python for the browser.</div>
       </div>
     </div>
 
@@ -201,7 +246,7 @@
     <div class="buttons">
       <button id="ugo" disabled title="Put the new translation in and keep your pet (runs in this tab)">Loading…</button>
     </div>
-    <div id="ulog" title="What the updater is doing">Pick your files, then press Update, keep my pet.</div>
+    <div id="ulog" role="status" title="What the updater is doing">Pick your files, then press Update, keep my pet.</div>
     <div id="uout"></div>
     <div class="then">
       <b>Updated a ROM?</b> You're done: the new <code>_updated.bin</code> is the whole game with the new translation and your pet.
@@ -294,12 +339,12 @@ const PIX = {
           "#hppphhhhhhhhhh#", "#hpphhhhhhhhhhh#", "#hhhhhhhhhhhhhh#", ".#hhhhhhhhhhhh#.", "..#hhhhhhhhhh#..",
           "...#hhhhhhhh#...", "....#hhhhhh#....", ".....#hhhh#.....", "......#hh#......", ".......##.......", "................"],
 };
-const COL = { "#": "#7a3d68", p: "#ff8fcf", h: "#ff5fa8" };
+const COL = { "#": "#000062", p: "#ff96c8", h: "#f03c96" };
 function draw(name) {
   let s = "";
   PIX[name].forEach((row, y) => [...row].forEach((c, x) => {
     const shell = row.indexOf("#") >= 0 && x > row.indexOf("#") && x < row.lastIndexOf("#");
-    const fill = COL[c] || (c === "." && shell ? "#fffaf2" : null);
+    const fill = COL[c] || (c === "." && shell ? "#fffaec" : null);
     if (fill) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`;
   }));
   document.getElementById("pet").innerHTML = s;
@@ -307,46 +352,62 @@ function draw(name) {
 draw("egg");
 window.setPetState = s => { document.body.dataset.state = s; draw(s === "done" ? "heart" : "egg"); };
 
-const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-// ---- glitter: a dense field of tiny flecks, a few of them glinting ----
+// ---- pink glitter checkerboard: every second square is full of flecks, a few places glint ----
 (function glitter() {
-  const cv = document.getElementById("glitter"), ctx = cv.getContext("2d");
-  const cols = ["#ffffff", "#ffffff", "#ff9fd6", "#8fdcff", "#c7a8ff", "#ffe36e", "#ff7fc2", "#7ff5d6", "#fbd0ff"];
-  let flecks = [], glints = [];
+  const cv = document.getElementById("glitter"), ctx = cv.getContext("2d"), motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const S = 28, N = 14, T = 6, FLECK = ["#f9a3cd", "#f7b0d5", "#fbc0dd", "#fccfe5", "#fddcec", "#fff3f9", "#f09cc8", "#f8bfe2", "#fba9cb"];
+  let tiles, glints = [], dpr = 1;
+  function makeTiles() {                                 // T versions of one tile: a few flecks catch the light in each
+    const size = Math.round(S * N * dpr), all = Array.from({ length: T }, () => document.createElement("canvas"));
+    all.forEach(c => { c.width = c.height = size; });
+    const gs = all.map(c => { const g = c.getContext("2d"); g.scale(size / (S * N), size / (S * N)); return g; });
+    const fleck = (g, f) => { g.globalAlpha = f.a; g.fillStyle = f.c; g.beginPath(); g.ellipse(f.x, f.y, f.rx, f.ry, f.r, 0, 6.3); g.fill(); };
+    const square = (g, x, y, f) => { g.save(); g.beginPath(); g.rect(x * S, y * S, S, S); g.clip(); f(); g.restore(); };
+    const lit = all.map(() => []);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const on = (x + y) % 2 === 0, g = gs[0];
+      square(g, x, y, () => {
+        g.fillStyle = on ? "#f8bddb" : "#fff2f8"; g.fillRect(x * S, y * S, S, S);
+        for (let n = on ? 150 : 5; n > 0; n--) {          // short curved flecks, like cut foil
+          const f = { x: x * S + rnd(0, S), y: y * S + rnd(0, S), rx: rnd(1.2, 2.2), ry: rnd(.6, 1), r: rnd(0, 3.15),
+            a: on ? rnd(.7, 1) : .5, c: on ? FLECK[(Math.random() * FLECK.length) | 0] : "#fff" };
+          fleck(g, f);
+          if (on && Math.random() < .16) lit[(Math.random() * T) | 0].push([x, y, f]);
+        }
+      });
+    }
+    for (let k = 1; k < T; k++) gs[k].drawImage(all[0], 0, 0, S * N, S * N);
+    lit.forEach((list, k) => list.forEach(([x, y, f]) => {    // bright in version k, half bright in its two neighbours
+      for (const [d, a] of [[0, .95], [1, .45], [T - 1, .45]]) square(gs[(k + d) % T], x, y, () => fleck(gs[(k + d) % T], { ...f, c: "#fff", a }));
+    }));
+    return all;
+  }
   function build() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(innerWidth * innerHeight / 38);
-    flecks = Array.from({ length: n }, () => ({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), r: Math.random() < .12 ? rnd(2, 3.4) : rnd(.8, 2),
-      c: cols[(Math.random() * cols.length) | 0], a: rnd(.55, 1), s: rnd(.5, 2.5), p: rnd(0, 6.3) }));
-    glints = Array.from({ length: 60 }, () => ({ x: rnd(0, innerWidth), y: rnd(0, innerHeight), s: rnd(5, 11), p: rnd(0, 6.3), v: rnd(.6, 1.4) }));
+    const d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    if (!tiles || d !== dpr) { dpr = d; tiles = makeTiles(); }
+    cv.width = w * dpr; cv.height = h * dpr;
+    glints = Array.from({ length: Math.ceil(w * h / 26000) }, () => ({ x: rnd(0, w), y: rnd(0, h), s: rnd(8, 18), p: rnd(0, 6.3), v: rnd(.5, 1.2) }));
+    draw(0);
   }
-  function frame(t) {
-    const w = innerWidth, h = innerHeight;
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, "#ffd9ee"); g.addColorStop(.5, "#f3dcff"); g.addColorStop(1, "#d8f1ff");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    const k = t / 1000;
-    for (const f of flecks) {
-      ctx.globalAlpha = f.a * (motion ? .55 + .45 * Math.sin(k * f.s + f.p) : 1);
-      ctx.fillStyle = f.c; ctx.fillRect(f.x, f.y, f.r, f.r);
-    }
-    for (const q of glints) {                         // four-point glints that flare and fade
-      const a = motion ? Math.max(0, Math.sin(k * q.v + q.p)) ** 6 : .6;
+  function draw(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    ctx.fillStyle = ctx.createPattern(tiles[motion ? Math.floor(t / 260) % T : 0], "repeat"); ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const q of glints) {                            // a soft glow with a four-point star
+      const a = motion ? Math.max(0, Math.sin(t / 1000 * q.v + q.p)) ** 4 : .7;
       if (a < .02) continue;
-      ctx.globalAlpha = a; ctx.fillStyle = "#fff";
-      const L = q.s * (.6 + .4 * a);
-      ctx.beginPath(); ctx.moveTo(q.x, q.y - L); ctx.lineTo(q.x + L * .18, q.y); ctx.lineTo(q.x, q.y + L);
-      ctx.lineTo(q.x - L * .18, q.y); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(q.x - L, q.y); ctx.lineTo(q.x, q.y + L * .18); ctx.lineTo(q.x + L, q.y);
-      ctx.lineTo(q.x, q.y - L * .18); ctx.closePath(); ctx.fill();
+      const r = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.s);
+      r.addColorStop(0, "rgba(255,255,255,.75)"); r.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.globalAlpha = a; ctx.fillStyle = r; ctx.fillRect(q.x - q.s, q.y - q.s, 2 * q.s, 2 * q.s);
+      ctx.fillStyle = "#fff"; ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const k = i % 2 ? q.s * .12 : q.s, b = i * Math.PI / 4; ctx.lineTo(q.x + k * Math.cos(b), q.y + k * Math.sin(b)); }
+      ctx.closePath(); ctx.fill();
     }
-    ctx.globalAlpha = 1;
-    if (motion) setTimeout(() => requestAnimationFrame(frame), 50); // ~20 fps is plenty for sparkle
   }
-  build(); addEventListener("resize", build); requestAnimationFrame(frame);
+  function frame(t) { draw(t); setTimeout(() => requestAnimationFrame(frame), 66); }   // 15 fps is plenty for sparkle
+  build(); addEventListener("resize", build); if (motion) requestAnimationFrame(frame);
 })();
 
 // ---- marker doodles: scratchy outline, colour fill slightly off-register ----
