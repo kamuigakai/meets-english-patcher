@@ -72,7 +72,10 @@ def profile(rom):
                             "kata_b": (12, 14, 81), "kata_s": (8, 9, 81)}.items():
         c = sheet_at(rom, w, h, n, code)
         if len(c) != 1:
-            sys.exit("font sheet %s not found (%d candidates): not a JP Meets dump?" % (name, len(c)))
+            sys.exit("This isn't an unpatched Japanese Meets dump.\n"
+                     "Already patched it? Pick your original Japanese dump, and use the card "
+                     "\"Update a patched ROM or save\" to keep your pet.\n"
+                     "(font sheet %s: %d found)" % (name, len(c)))
         p[name] = c[0]
     p["sites"] = {}
     for name, (bef, aft, old, new) in SITES.items():

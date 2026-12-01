@@ -44,7 +44,7 @@ def run(have_en):
 
 
 def update(have_en):
-    """Update my save: patch again (/work/out.bin), then rebuild /work/old.flash
+    """Update a patched ROM or save: patch again (/work/out.bin), then rebuild /work/old.flash
     for it into /work/new.flash (save_update.py)."""
     import save_update
     ok, text, jp_ver, en_ver = run(have_en)

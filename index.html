@@ -165,19 +165,26 @@
   </div>
 
   <section class="card" id="update">
-    <h2>Update my save</h2>
-    <p>Patched your ROM with an older version of this page? After patching again, emulators refuse your old save:
-      a Meets save (<code>game.flash</code>) holds a copy of the whole game, old translation included. This rebuilds the
-      game part of your save for the new patch and keeps your pet.</p>
+    <h2>Update a patched ROM or save (keeps your pet)</h2>
+    <p>Already patched, and there's a pet living in it? <b>Don't patch that ROM again above. Use this card instead:</b>
+      it swaps in the newest translation and leaves your pet as it is. It takes either of these:</p>
+    <ul>
+      <li><b>An already patched ROM with a pet in it</b> (8 MB <code>.bin</code>, for example read back from a toy).</li>
+      <li><b>An emulator save</b> (<code>game.flash</code>): emulators refuse it after you patch again, because it holds a
+        copy of the whole game, old translation included.</li>
+    </ul>
+    <p>You always need your <b>original, unpatched Japanese dump</b> too. A pet in a Japanese dump you never patched is fine:
+      just patch it above, the save in it stays.</p>
     <ol>
-      <li><b>Back up first:</b> copy your whole save folder somewhere safe (in tg18-emu-win: <code>saves\&lt;your ROM's name&gt;</code>).</li>
-      <li>Close the emulator normally (the X) while it still runs your old patched ROM, so your pet is put away into
-        <code>game.flash</code>.</li>
+      <li><b>Back up first:</b> keep a copy of the ROM or of your whole save folder (in tg18-emu-win:
+        <code>saves\&lt;your ROM's name&gt;</code>).</li>
+      <li>Emulator save only: close the emulator normally (the X) while it still runs your old patched ROM, so your pet is put
+        away into <code>game.flash</code>.</li>
     </ol>
     <div class="steps">
-      <label class="slot" id="slot-ujp" title="The same Japanese dump you patched before (8 MB .bin)">
+      <label class="slot" id="slot-ujp" title="The original, unpatched Japanese dump you patched before (8 MB .bin)">
         <span class="num">1</span>
-        <span><b>Your Japanese ROM dump</b><small>the same one you patched before</small><span class="file" id="ujp-name">tap to choose…</span></span>
+        <span><b>Your original Japanese ROM</b><small>not patched; the one you patched before</small><span class="file" id="ujp-name">tap to choose…</span></span>
         <input type="file" id="ujp" accept=".bin">
       </label>
       <label class="slot opt" id="slot-uen" title="Optional: pick the same English Tamagotchi On dump you patch with (or none), so the save matches your new patched ROM">
@@ -185,19 +192,23 @@
         <span><b>Optional: your English Tamagotchi On dump</b><small>the same choice as when you patch</small><span class="file" id="uen-name">tap to choose…</span></span>
         <input type="file" id="uen" accept=".bin">
       </label>
-      <label class="slot" id="slot-uflash" title="Your old save: game.flash (8 MB) from your save folder. Not game.flash.json or autosave.t18s">
+      <label class="slot" id="slot-uflash" title="The file your pet lives in (8 MB): your already patched ROM, or game.flash from your save folder. Not game.flash.json or autosave.t18s">
         <span class="num">3</span>
-        <span><b>Your old save: game.flash</b><small>8 MB, in your save folder</small><span class="file" id="uflash-name">tap to choose…</span></span>
+        <span><b>Your patched ROM or game.flash</b><small>8 MB, the one with your pet</small><span class="file" id="uflash-name">tap to choose…</span></span>
         <input type="file" id="uflash">
       </label>
     </div>
     <div class="buttons">
-      <button id="ugo" disabled title="Update your save for the new patch (runs in this tab)">Loading…</button>
+      <button id="ugo" disabled title="Put the new translation in and keep your pet (runs in this tab)">Loading…</button>
     </div>
-    <div id="ulog" title="What the save updater is doing">Pick your files, then press Update my save.</div>
+    <div id="ulog" title="What the updater is doing">Pick your files, then press Update, keep my pet.</div>
     <div id="uout"></div>
     <div class="then">
-      <b>Then, in your emulator's folders:</b>
+      <b>Updated a ROM?</b> You're done: the new <code>_updated.bin</code> is the whole game with the new translation and your pet.
+      Like everything here it's made and tested for emulators: <b>writing it to a real toy is untested and at your own risk</b>.
+    </div>
+    <div class="then">
+      <b>Updated a game.flash? Then, in your emulator's folders:</b>
       <ol>
         <li>Put the new <code>_english.bin</code> in place of your old patched ROM, with <b>the same file name</b>
           (tg18-emu-win names the save folder after the ROM file).</li>
@@ -209,7 +220,7 @@
       </ol>
     </div>
     <div class="compat">
-      <b>Works with:</b> tg18-emu-win (the nijiiro-egg Meets/On emulator for Windows) and the Eggtomo app (coming later).
+      <b>Emulator saves work with:</b> tg18-emu-win (the nijiiro-egg Meets/On emulator for Windows) and the Eggtomo app (coming later).
       Other emulators may store saves differently and aren't supported.
     </div>
   </section>
@@ -226,10 +237,12 @@
     Tamagotchi Smart. Both are in progress, no dates yet ♡
   </div>
   <div class="note" id="whatsnew" title="Changes to the patch, newest first">
-    <b>♡ What's new</b> <small>(patched with an older version? Patch again, then use <b>Update my save</b> above)</small>
+    <b>♡ What's new</b> <small>(patched with an older version and have a pet? Use <b>Update a patched ROM or save</b> above)</small>
     <details open>
       <summary><b>2026-11-30</b></summary>
       <ul>
+        <li>Clearer: an <b>already patched ROM with a pet in it</b> can be updated to the newest translation, pet kept
+          (the card <b>Update a patched ROM or save</b>). The translation itself didn't change.</li>
         <li>Long names now fit in full with a new narrow lettering: PRINCESS PALACE (Fantasy) and WAGASHI VILLAGE (Sweets).
           The wedding says CONGRATS!</li>
         <li>Fixed: the letter screen's highlighted rows were garbled (EDIT MSG), and its header now reads UNSENT.</li>

@@ -17,12 +17,21 @@ entirely in your browser tab; your files are never uploaded.
 - `<your rom>.tpatch`: the same patch for the Eggtomo emulator app (coming later;
   put it next to the original Japanese ROM, with the same name).
 
-## Updating your save to a new patch version
-A Meets save (`game.flash`) holds a copy of the whole game, so after you patch
-again with a newer version, emulators refuse the old save. The page's
-**Update my save** card fixes it: pick your Japanese ROM (and the same English
-dump choice as when you patch) and your old `game.flash`. You get a new
-`game.flash` with your pet kept, plus the patched ROM that goes with it.
+## Updating a patched ROM or save (keeps your pet)
+Don't patch an already patched ROM again: it is refused. The page's **Update a
+patched ROM or save** card swaps in the newest translation and keeps the pet. Give it
+your **original Japanese dump** (and the same English dump choice as before) and either
+
+- **an already patched ROM with a pet in it** (8 MB, for example read back from a
+  toy): you get `<your rom>_updated.bin`, the whole game with the new translation
+  and the same pet. Tested as files only: writing it to a real toy is untested; or
+- **an emulator save** (`game.flash`, which holds a copy of the whole game, so
+  emulators refuse it after you patch again): you get a new `game.flash` and the
+  patched ROM that goes with it.
+
+A pet in a Japanese dump you never patched is fine: patching keeps the save in it.
+
+For an emulator save:
 
 1. Back up your save folder first, and close the emulator normally while it
    still runs the old patched ROM (so the pet is put away into `game.flash`).

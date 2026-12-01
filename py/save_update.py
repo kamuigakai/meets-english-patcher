@@ -39,18 +39,18 @@ def update_save(jp, patched, flash):
     if len(patched) != FLASH_SIZE or same(patched) * 10 < n * 9:
         raise SaveError("The patched ROM doesn't belong to this Japanese ROM.")
     if len(flash) != FLASH_SIZE or not flash.startswith(b"SPII"):
-        raise SaveError("That file isn't a Meets save: game.flash is exactly 8 MB "
-                        "(pick game.flash, not game.flash.json or autosave.t18s).")
+        raise SaveError("That file isn't a Meets ROM or save: both are exactly 8 MB "
+                        "(pick your patched ROM or game.flash, not game.flash.json or autosave.t18s).")
     s = same(flash)
     if s * 10 < n * 9:
-        raise SaveError("This save is from a different ROM (only %d%% of its code matches this Japanese ROM). "
+        raise SaveError("That ROM or save is from a different game version (only %d%% of its code matches this Japanese ROM). "
                         "Pick the Japanese ROM you first patched for this save." % (s * 100 // n))
     if flash[:PATCH_FIXED_END] == patched[:PATCH_FIXED_END]:
-        msg = "This save already fits this patch version: nothing needed changing."
+        msg = "It already has this patch version: nothing needed changing."
     elif flash[:n] == jp[:n]:
-        msg = "Save from the unpatched Japanese game: it now has the English patch."
+        msg = "It was the unpatched Japanese game: it now has the English patch (the pet is kept)."
     else:
-        msg = "Save updated to this patch version (your pet is kept)."
+        msg = "Updated to this patch version (your pet is kept)."
     return patched[:PATCH_FIXED_END] + flash[PATCH_FIXED_END:], msg
 
 

@@ -27,7 +27,7 @@ async function boot() {
   go.disabled = false;
   go.textContent = "Patch";
   ugo.disabled = false;
-  ugo.textContent = "Update my save";
+  ugo.textContent = "Update, keep my pet";
   say("Ready! Pick your Japanese ROM, then press Patch.");
   pet("ready");
 }
@@ -72,13 +72,13 @@ go.onclick = async () => {
   go.disabled = false;
 };
 
-// Update my save: patch again, then rebuild the old game.flash for it (save_update.py)
+// Update a patched ROM or save: patch again, then put the pet of the old ROM / game.flash into it (save_update.py)
 ugo.onclick = async () => {
   uout.innerHTML = "";
   const jp = await readFile(document.getElementById("ujp"));
   const en = await readFile(document.getElementById("uen"));
   const fl = await readFile(document.getElementById("uflash"));
-  if (!jp || !fl) { ulog.textContent = "Pick your Japanese ROM and your old game.flash first."; return; }
+  if (!jp || !fl) { ulog.textContent = "Pick your original Japanese ROM and your patched ROM (or game.flash) first."; return; }
   ugo.disabled = true;
   ulog.textContent = "Updating… (takes a few seconds)";
   pet("busy");
@@ -104,8 +104,13 @@ ugo.onclick = async () => {
   pet(ok ? "done" : "error");
   if (ok) {
     const stem = jp.name.replace(/\.bin$/i, "");
-    link(py.FS.readFile("/work/new.flash"), "game.flash", "New save", uout);
-    link(py.FS.readFile("/work/out.bin"), stem + "_english.bin", "Patched ROM that goes with it", uout);
+    if (/\.bin$/i.test(fl.name)) {
+      // a whole ROM came in: the same file comes out, new translation, same pet
+      link(py.FS.readFile("/work/new.flash"), fl.name.replace(/(_updated)?\.bin$/i, "") + "_updated.bin", "Updated ROM, your pet is in it", uout);
+    } else {
+      link(py.FS.readFile("/work/new.flash"), "game.flash", "New save", uout);
+      link(py.FS.readFile("/work/out.bin"), stem + "_english.bin", "Patched ROM that goes with it", uout);
+    }
   }
   ugo.disabled = false;
 };
