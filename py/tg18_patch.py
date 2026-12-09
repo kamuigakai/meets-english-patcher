@@ -324,6 +324,8 @@ def main():
     n = apply_code_tweaks(rom, orig, en is not None)
     if n:
         print("gameplay tweaks: %d applied" % n)
+    if os.environ.get("TG18_KEEP_PREFILL") != "1":  # test only: =1 leaves the Japanese name suggestion in
+        print("baby name starts empty: %s" % ("yes" if apply_name_prefill(rom, orig) else "code NOT FOUND"))
     open(out_path, "wb").write(rom)
     if os.environ.get("TEXTMAP"):  # research: where each translated string ended up
         with open(os.environ["TEXTMAP"], "w", encoding="utf-8") as f:
@@ -557,6 +559,26 @@ def apply_code_tweaks(rom, orig, have_en=True):
             rom[off:off + len(w)] = w
             n += 1
     return n
+
+
+# Baby naming (gen 2+): the Japanese game starts the name field with a piece of each parent's
+# name (pet +0x26A / +0x270, kana copied from the character's table when it grew up). In our
+# font the kana cells hold letters and letter pairs, so it showed junk like "47MA". The English
+# toys keep those pieces empty, so their field starts empty. Found by content (same code in all
+# six): ldr r4 ; ldr r3 ; adds r1,r4,r3 ; movs r2,#6 ; add r0,sp,#0x38 ; ldr r3 ; bl (copy the
+# 1st piece) ; movs r3,#n ; lsls r3,#2 ; mov ip,r3 ; add r4,ip ; ldr r3,[r4] ; str r3,[sp,#0x40] ;
+# ldrh r3,[r4,#4] ; strh r3,[r5,#4] (copy the 2nd piece) ; movs r6,#0. The first instruction
+# becomes "b" to the movs r6,#0: both pieces stay empty (their buffers are zeroed just before).
+NAME_PREFILL = re.compile(rb".\x4c.\x4b\xe1\x18\x06\x22\x0e\xa8.\x4b.\xf0.\xff.\x23\x9b\x00\x9c\x46\x64\x44"
+                          rb"\x23\x68\x10\x93\xa3\x88\xab\x80\x00\x26", re.S)
+
+
+def apply_name_prefill(rom, orig):
+    hits = [m.start() for m in NAME_PREFILL.finditer(bytes(orig[:0x1E0000]))]
+    if len(hits) != 1:
+        return 0
+    rom[hits[0]:hits[0] + 2] = (0xE000 | ((0x20 - 4) >> 1)).to_bytes(2, "little")  # b +0x20
+    return 1
 
 
 def apply_images(rom, orig, en, free, p):
