@@ -1,0 +1,127 @@
+/* Meets skin: night glitter shell, sticker decals, black scalloped band, clear acrylic panels.
+   Swap this file (and decals/) to reskin a site; layout.css stays the same. */
+@font-face { font-family: Pixel; src: url(pixel.woff2) format("woff2"); font-display: swap; }
+:root {
+  color-scheme: light;
+  --night: #3B2A6E; --night-d: #241650; --lilac: #B9A4F0; --lilac-l: #ECE5FF; --pink: #FF5FA8; --pink-l: #FFD3E8;
+  --star: #FFE45C; --cloud: #FFFFFF; --ink: #20123F; --dim: #5A4C86; --black: #1A1030;
+  --bg-color: var(--night-d);
+  --body-font: "M PLUS Rounded 1c", "Segoe UI", system-ui, sans-serif;
+  --display: "Mochiy Pop One", "M PLUS Rounded 1c", system-ui, sans-serif;
+  --pixel: Pixel, "M PLUS Rounded 1c", monospace;
+  --body-size: 1.02rem;
+  --focus: var(--pink);
+}
+
+/* network strip: the shell's black scalloped band */
+.net { background: var(--black); color: var(--lilac-l); font-family: var(--display); font-size: .86rem; padding-bottom: 6px;
+       -webkit-mask: radial-gradient(9px at 9px 100%, #0000 98%, #000) -9px 0 / 18px 100%;
+               mask: radial-gradient(9px at 9px 100%, #0000 98%, #000) -9px 0 / 18px 100%; }
+.net .home { color: var(--star); font-size: 1rem; }
+.net a.site { color: var(--lilac-l); border-radius: 0 0 14px 14px; }
+.net a.site:hover { color: #fff; background: #ffffff14; }
+.net .site[aria-current] { background: var(--pink); color: #fff; }
+.net span.site { color: #8d7fb8; }
+.net .site small { font-family: var(--body-font); }
+
+/* banner: a window onto the glitter shell, stickers on top, black clouds along the bottom like the toy */
+.banner { border-radius: 34px 34px 0 0; overflow: visible;
+          background: radial-gradient(120% 140% at 30% 0%, #6a4fc4 0%, var(--night) 55%, var(--night-d) 100%);
+          border: 5px solid var(--lilac); border-bottom: 0; box-shadow: inset 0 0 0 3px #ffffff55; }
+.banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 30px;
+  background: radial-gradient(22px at 50% 100%, var(--black) 98%, #0000) 50% 100% / 56px 30px round no-repeat,
+              linear-gradient(var(--black), var(--black)) 0 100% / 100% 8px no-repeat; }
+.banner h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 4.4vw, 2.7rem); line-height: 1.05; color: #fff;
+             -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; letter-spacing: .01em;
+             text-shadow: 0 5px 0 var(--ink); }
+.banner .lede { color: var(--lilac-l); font-weight: 700; }
+
+/* icon menu: sits on the black band, like the toy's three buttons */
+.icons { background: var(--black); border-radius: 0 0 34px 34px; border: 5px solid var(--lilac); border-top: 0; margin-top: 0; }
+.icons a { color: var(--lilac-l); font-weight: 700; font-size: .88rem; border-radius: 16px; }
+.icons a:hover { background: #ffffff12; color: #fff; }
+.icons svg { filter: drop-shadow(0 2px 0 #000); }
+
+/* boxes: clear acrylic over glitter, lilac rim, sticker tab */
+.box > .body { background: #ffffffee; border: 4px solid var(--lilac); border-radius: 24px; box-shadow: inset 0 0 0 3px #fff, 0 6px 0 #0004; }
+.box > .tab { font: 400 1.08rem/1.3 var(--display); color: var(--ink); background: var(--star); border-radius: 14px;
+              border: 3px solid var(--ink); box-shadow: 0 0 0 4px #fff; transform: rotate(-2deg); }
+.box.pink > .tab { background: var(--pink-l); }
+.box.lilac > .tab { background: var(--lilac-l); }
+.box b { color: var(--ink); }
+.box small { color: var(--dim); }
+code { font-size: .9em; background: var(--lilac-l); padding: 0 4px; border-radius: 4px; }
+
+/* hero: the toy itself. Glitter-pink shell rim around a cream screen */
+.hero > .body { position: relative; isolation: isolate; overflow: hidden; border: 4px solid #fff; border-radius: 46px;
+  box-shadow: 0 0 0 4px var(--pink), 0 9px 0 4px #0005; background: #f8bddb; }
+.hero > .body > .checker { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.hero .tab { background: var(--pink-l); }
+.screen { background: #fff9ec; border: 5px solid var(--ink); border-radius: 14px; box-shadow: inset 0 0 0 3px #f4e6c8;
+          font: 400 1.25rem/1.3 var(--pixel); }
+.slot { background: #ffffffe8; border: 3px solid var(--ink); border-radius: 18px; transition: transform .15s; }
+.slot:hover { transform: translateY(-2px); }
+.slot .num { font: 400 1.25rem/1 var(--pixel); background: var(--lilac-l); border: 3px solid var(--ink); border-radius: 50%; }
+.slot b { font-weight: 800; }
+.slot small { font-size: .9rem; line-height: 1.35; }
+.slot .file { font: 400 1.25rem/1.3 var(--pixel); color: #b0005e; margin-top: 2px; }
+.slot.ok { background: #fff7d1; }
+.slot.ok .num { background: var(--star); }
+
+#go, #ugo { font: 400 1.15rem/1.2 var(--display); color: var(--ink); background: var(--star); border: 4px solid var(--ink);
+            border-radius: 999px; box-shadow: 0 0 0 4px #fff, 0 7px 0 4px var(--ink); transition: transform .12s, box-shadow .12s; }
+#go:hover:not(:disabled), #ugo:hover:not(:disabled) { transform: translateY(-2px); }
+#go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 4px #fff, 0 2px 0 4px var(--ink); }
+#go:disabled, #ugo:disabled { background: #e2dcf0; color: var(--dim); }
+
+a.dl { background: #fff7d1; border: 3px solid var(--ink); border-radius: 16px; color: var(--ink); font-weight: 800; }
+a.dl small { display: block; font-weight: 400; }
+#ulog { font: 400 1.25rem/1.3 var(--pixel); background: #fff9ec; border: 4px solid var(--ink); border-radius: 12px; }
+.then { background: var(--lilac-l); border-radius: 16px; }
+.warnbox > .body { background: #fff7d1ee; }
+.report-btn { font: 400 1rem/1.3 var(--display); color: var(--ink); background: var(--pink-l); border: 3px solid var(--ink); border-radius: 999px; }
+.report-btn:hover { background: #ffc2de; }
+summary { font-weight: 800; }
+
+footer { color: var(--lilac-l); }
+footer a { color: #fff; }
+
+/* one moment of motion: the banner stickers twinkle once on load */
+@keyframes pop { from { transform: scale(.2) rotate(-30deg); opacity: 0; } 70% { transform: scale(1.12) rotate(var(--r, 0deg)); } to { transform: scale(1) rotate(var(--r, 0deg)); opacity: 1; } }
+.banner .decal { animation: pop .55s cubic-bezier(.3, 1.4, .6, 1) both; transform: rotate(var(--r, 0deg)); }
+
+@media (max-width: 620px) {
+  .banner { padding-right: 84px; }
+  .banner .decal:not(.keep) { display: none; }
+  .banner .decal.keep { left: auto !important; right: 8px; top: 12px !important; width: 74px !important; }
+  .icons { gap: 4px; padding: 8px 4px; flex-wrap: nowrap; justify-content: space-around; }
+  .icons a { min-width: 0; font-size: .7rem; padding: 4px 2px; text-align: center; }
+  .icons svg { width: 32px; height: 32px; }
+}
+
+/* background marker doodles: black marker outline */
+:root { --marker: #120a22; }
+#decals .doodle { animation: bob ease-in-out infinite alternate; }
+#decals .doodle svg { display: block; width: 100%; height: auto; }
+@keyframes bob { from { transform: translateY(0) rotate(var(--r0)); } to { transform: translateY(-14px) rotate(var(--r1)); } }
+
+/* fonts picked 2026-12-08: Old English blackletter titles, Pirata One tabs */
+.banner h1 { font-family: "UnifrakturMaguntia", var(--display); font-size: clamp(2.3rem, 5.4vw, 3.4rem); -webkit-text-stroke: 8px var(--ink); }
+.box > .tab { font-family: "Pirata One", var(--display); font-size: 1.32rem; letter-spacing: .02em; }
+
+/* mascot: peeks out of the left of the banner, standing on the black band */
+.banner .mascot { height: 214px; left: -40px; bottom: -44px;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 5px 0 #0007); }
+@media (min-width: 781px) { .banner:has(.mascot) .titles { padding-left: 180px; } }   /* the mascot hides on phones (layout.css) */
+
+/* tabs vs buttons (2026-12-08): tabs = folder tabs in the box's lilac rim, pastel fills, never the yellow of the buttons */
+.box > .tab { background: #D8F6EA; border: 4px solid var(--lilac); color: var(--ink); }
+.box.pink > .tab, .hero .tab { background: var(--pink-l); }
+.box.lilac > .tab { background: var(--lilac-l); }
+.warnbox > .tab { background: #FFE1C7; }
+.hero .tab { border-color: var(--pink); }
+.report-btn { background: var(--star); border: 3px solid var(--ink); box-shadow: 0 0 0 3px #fff, 0 5px 0 3px var(--ink); transition: transform .12s; }
+.report-btn:hover { background: #fff07a; transform: translateY(-2px); }
+.more-btn { display: inline-block; margin-top: 10px; padding: 6px 20px; text-decoration: none; font: 400 1rem/1.3 var(--display); color: var(--ink);
+  background: var(--star); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 0 0 3px #fff, 0 5px 0 3px var(--ink); transition: transform .12s; }
+.more-btn:hover { background: #fff07a; transform: translateY(-2px); }

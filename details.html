@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Meets English Patcher works</title>
+<meta name="description" content="How the Meets English Patcher translates your own Japanese Tamagotchi Meets: text, names, pictures and font, what stays the same, and how it compares with the Japanese toy and the official English Tamagotchi On.">
+<!-- fonts: Google Fonts for the prototype; self-host before publishing -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="layout.css?v=28">
+<link rel="stylesheet" href="skin.css?v=28">
+</head>
+<body data-site="meets-english">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="decals" aria-hidden="true"></div>
+
+<!-- network strip: the same list on every site (sites.js fills it in) -->
+<nav class="net" id="net" aria-label="Our other patchers and projects"></nav>
+
+<div class="page">
+  <header class="banner">
+    <img class="mascot" src="mascot.png" alt="" onerror="this.remove()">
+    <div class="titles">
+      <h1>How the translation works</h1>
+      <p class="lede">What changes, what stays the same, and how it compares with the toys you know</p>
+    </div>
+  </header>
+
+  <nav class="icons" aria-label="On this page">
+    <a href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-egg"/></svg>Back to the patcher</a>
+    <a href="#translated"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-star"/></svg>What's translated</a>
+    <a href="#names"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-heart"/></svg>Names</a>
+    <a href="#pictures"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-cloud"/></svg>Pictures and font</a>
+    <a href="#compare"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-bubble"/></svg>Compare</a>
+  </nav>
+
+  <div class="grid">
+    <div class="col">
+    <section class="box" id="translated" aria-labelledby="tr-t">
+      <h2 class="tab" id="tr-t">What gets translated</h2>
+      <div class="body">
+        <p>The patcher reads the Japanese words in <b>your own</b> dump and swaps in our English. It works on all six
+          Japanese Meets versions: Fairy, Magic, Fantasy, Pastel, Sanrio and Sweets.</p>
+        <ul>
+          <li><b>Menus and settings</b>, like STATUS, FOOD, TOILET, LINK, FAMILY and SET TIME.</li>
+          <li><b>Dialogue</b>: what characters say in towns, shops, playdates, proposals and letters.</li>
+          <li><b>Item names</b>, places and shops (CAKE FACTORY, TAIYAKI SHOP, PRINCESS PALACE, WAGASHI VILLAGE).</li>
+          <li><b>The quiz</b> and other minigame text.</li>
+          <li><b>Pictures with Japanese writing on them</b>, like signs and banners (see <a href="#pictures">Pictures and the font</a>).</li>
+        </ul>
+        <details>
+          <summary>How it fits English into a tiny screen</summary>
+          <p>English words are often longer than Japanese ones, and the screen is small. So:</p>
+          <ul>
+            <li>Many lines have a <b>longer and a shorter English version</b>. The patcher uses the longest one that fits
+              in the space the game has for it.</li>
+            <li>Long dialogue was rewritten so it fits the speech bubbles.</li>
+            <li>A few long names (PRINCESS PALACE, WAGASHI VILLAGE, CONGRATS!) are drawn a bit narrower so they fit in full.</li>
+            <li>Item names have a fixed small space, so they stay short. List menus also have room for about 10 letters.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>What the translation file holds</summary>
+          <p>Only our English. Each line of Japanese text is looked up by a short fingerprint, so the translation file
+            never holds any of the game's own words. The game itself comes from your dump.</p>
+        </details>
+        <p>A few hidden test menus and empty filler lines that players never see are left alone.</p>
+      </div>
+    </section>
+
+    <section class="box pink" id="names" aria-labelledby="names-t">
+      <h2 class="tab" id="names-t">Names and name entry</h2>
+      <div class="body">
+        <p>When you name your pet (or yourself), the name screen shows <b>English letters A to Z, numbers and a few
+          symbols</b> instead of the Japanese kana rows.</p>
+        <p><b>Two-letter cells.</b> A Japanese name only has a few character spaces, and each kana is often two English
+          letters (KA, MA, RI). So the name screen also has cells that hold two letters at once, like KA, MA, RI, TH,
+          EE, CH and SH. Pick those and a longer name fits in the same spaces.</p>
+        <p><b>TCHI.</b> In Japanese, a baby's name gets "っち" (tchi) after it. Here it gets <b>TCHI</b>, like the
+          official English Tamagotchi On. The screen where you check a new baby's name shows just the name (it has
+          no room for the ending); the ending appears everywhere else, for example on the family photo.</p>
+        <p><b>Status page and friend book.</b> The pet's name sits in the smaller font, like on the English On, so
+          long names don't run under the boy/girl sign. On the friend book this layout is used only when you patch with an
+          English On dump (see <a href="#pictures">Pictures and the font</a>).</p>
+        <details>
+          <summary>Names that were typed in Japanese</summary>
+          <p>The toy saves names as Japanese characters. A name typed <b>before</b> patching (for example on a pet you
+            keep with <a href="index.html#update">Update and keep my pet</a>), or a Japanese name from a friend's toy,
+            shows as odd letters or marks after patching. Names typed after patching show as you typed them.</p>
+          <p>The other way round: a two-letter cell is a spare Japanese character slot underneath, so a name that uses
+            them may look like Japanese characters on an unpatched Japanese toy, and like odd characters on an English
+            On. We have not tried this with real toys.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="box lilac" id="pictures" aria-labelledby="pic-t">
+      <h2 class="tab" id="pic-t">Pictures and the font</h2>
+      <div class="body">
+        <p>Some words on the toy are not text but pictures: shop signs, banners, the status screen labels, the
+          birthday card. The patcher gives those English too. How depends on the second, optional file.</p>
+        <p><b>With your English Tamagotchi On dump</b>, the patcher copies the <b>official English font</b> and the
+          <b>official English pictures</b> from it, so the toy looks like the English On wherever the two share a
+          picture.</p>
+        <ul>
+          <li><b>Fairy or Magic</b> English On: both give the same result, with every picture.</li>
+          <li><b>Wonder Garden</b> English On: works too, but it lacks 12 of those pictures, so those 12 stay in Japanese.</li>
+        </ul>
+        <p><b>Without one</b>, the patcher uses its own font (drawn to the same size and spacing as the official one,
+          all capital letters like the English On) and redraws the Japanese pictures with English on them.</p>
+        <details>
+          <summary>Pictures the English On never had</summary>
+          <p>Sanrio, Gudetama, Pastel and Sweets have pictures with Japanese writing that no English toy has, like the
+            Gudetama phrase strips, the taiyaki stand and the wagashi village sign. Those are always redrawn by the
+            patcher, with or without an English dump. Some of them were touched up by hand.</p>
+          <p>The redrawn pictures are made at patch time from your own Japanese picture: the Japanese words are covered
+            and English is written on in the picture's own colours. No Bandai pictures are shipped with the patcher.</p>
+        </details>
+        <details>
+          <summary>Small fixes on official pictures</summary>
+          <p>Where an official picture doesn't quite match the Meets, we fix it: for example the letter screen header
+            reads UNSENT (the Japanese means "not sent yet").</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="box" id="same" aria-labelledby="same-t">
+      <h2 class="tab" id="same-t">What stays the same</h2>
+      <div class="body">
+        <p><b>The game is the Japanese game.</b> Characters, growing up, care, towns, shops, items, minigames, linking
+          menus and everything your pet does are left as they are. Only the words and the pictures with words on them change.</p>
+        <p>A few small changes help you read the English:</p>
+        <ul>
+          <li><b>Sanrio quiz:</b> each friend quiz question stays on screen longer (about 6 seconds instead of about
+            2.5), so there is time to read it. Scoring is unchanged.</li>
+          <li><b>Status page, profile and friend book:</b> laid out like the English On so English names fit.</li>
+          <li><b>Letter screen:</b> longer English names no longer spill into the next line.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="box pink" id="compare" aria-labelledby="cmp-t">
+      <h2 class="tab" id="cmp-t">Japanese toy vs this patch vs English On</h2>
+      <div class="body">
+        <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;text-align:left;vertical-align:top">
+          <thead>
+            <tr><th></th><th>Japanese Meets</th><th>This patch</th><th>Official English On</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Versions</th><td>Fairy, Magic, Fantasy, Pastel, Sanrio, Sweets</td><td>The same six, in English</td><td>Fairy, Magic, Wonder Garden</td></tr>
+            <tr><th>Words</th><td>Japanese</td><td>English, all capitals</td><td>English, all capitals</td></tr>
+            <tr><th>Name entry</th><td>Kana, plus a few rows of numbers and A to Z</td><td>A to Z, numbers, symbols, two-letter cells</td><td>English letters</td></tr>
+            <tr><th>Baby name ending</th><td>っち</td><td>TCHI</td><td>TCHI</td></tr>
+            <tr><th>Pictures</th><td>Japanese</td><td>Official English from your English On dump, or our redrawn ones</td><td>Official English</td></tr>
+            <tr><th>Sanrio, Gudetama, Pastel, Sweets content</th><td>Yes, in Japanese</td><td>Yes, in English (pictures redrawn by us)</td><td>Not in these versions</td></tr>
+            <tr><th>Gameplay</th><td>Original</td><td>Same as the Japanese toy, plus the small reading tweaks above</td><td>Its own release</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><small>Character names are spelled the way English fans know them (MEMETCHI, LOVELITCHI, HELLO KITTY).
+          The wording is our own fan translation, not Bandai's.</small></p>
+      </div>
+    </section>
+    </div>
+
+    <aside class="side">
+      <section class="box lilac" id="keep" aria-labelledby="keep-t">
+        <h2 class="tab" id="keep-t">Keeping your pet when updating</h2>
+        <div class="body">
+          <p>We improve the translation now and then. <b>Don't patch an already patched ROM again</b>: the patcher refuses it.</p>
+          <p>Use <a href="index.html#update">Update and keep my pet</a> instead. The toy's memory holds the game and your
+            pet in separate parts. The updater puts the newest translation into the game part and leaves the pet part
+            exactly as it was.</p>
+          <ul>
+            <li>It needs your <b>original Japanese dump</b> and the same English dump choice as before.</li>
+            <li>A save from a different ROM is refused, so you can't mix up pets.</li>
+            <li>A pet in a Japanese dump you never patched is fine: patching keeps it.</li>
+          </ul>
+          <p>Back up first. Save slots made with an older patch can't be loaded after updating.</p>
+        </div>
+      </section>
+
+      <section class="box" id="emulators" aria-labelledby="emu-t">
+        <h2 class="tab" id="emu-t">Emulators and the Eggtomo app</h2>
+        <div class="body">
+          <p>Patching gives you two files:</p>
+          <ul>
+            <li><code>_english.bin</code>: the whole translated game, for emulators.</li>
+            <li><code>.tpatch</code>: just the changes, for the Eggtomo app (coming later). Keep your original ROM next to
+              it, with the same name; the app puts the translation on when it starts the game.</li>
+          </ul>
+          <p>Pet saves are updated for tg18-emu-win (the nijiiro-egg Meets/On emulator for Windows) and the Eggtomo app.
+            Other emulators may store saves differently and aren't supported for updating.</p>
+          <p>Everything happens in your browser tab. Your files are never uploaded.</p>
+        </div>
+      </section>
+
+      <section class="box warnbox" id="nottested" aria-labelledby="nt-t">
+        <h2 class="tab" id="nt-t">Not tested</h2>
+        <div class="body">
+          <p><b>Real toys:</b> the patch was made and tested in emulators only. Writing modified firmware to a real
+            Tamagotchi can stop it from starting again. If you try anyway, keep a backup of your original dump: it's at
+            your own risk.</p>
+          <p><b>Updated ROMs:</b> an updated ROM with a pet in it was checked as a file, not on a toy.</p>
+          <p><b>Linking:</b> we have not tested linking a patched toy with other toys.</p>
+          <p>Found something that reads wrong? <a href="index.html#reportbox">Report a glitch</a>.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer>Made by fans. The code and translation drafts were made with AI help, then checked by hand.<br>Tamagotchi is a trademark of Bandai. This site is not affiliated with or endorsed by Bandai.</footer>
+</div>
+
+<!-- icon shapes for the menu (replace with drawn icons later: same ids) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-egg" viewBox="0 0 40 40"><path d="M20 3C11 3 5 15 5 24a15 15 0 0 0 30 0C35 15 29 3 20 3Z" fill="#FFE45C" stroke="#fff" stroke-width="3"/><path d="M13 22l4 4 10-10" fill="none" stroke="#20123F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 40 40"><path d="M20 35C8 26 3 19 5 12c2-6 10-8 15-1 5-7 13-5 15 1 2 7-3 14-15 23Z" fill="#FF5FA8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#B9A4F0" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 40 40"><path d="M10 31c-6 0-7-8-1-9 0-7 8-9 11-4 2-7 13-7 13 1 6-1 8 8 2 12Z" fill="#fff" stroke="#B9A4F0" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 40 40"><path d="M6 8h28v19H17l-7 7v-7H6Z" fill="#7FE0B4" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="17.5" r="2" fill="#20123F"/><circle cx="20" cy="17.5" r="2" fill="#20123F"/><circle cx="26" cy="17.5" r="2" fill="#20123F"/></symbol>
+</defs></svg>
+
+<script src="sites.js?v=28"></script>
+<script src="site.js?v=28"></script>
+<script src="skin.js?v=28"></script>
+</body>
+</html>

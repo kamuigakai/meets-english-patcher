@@ -1,0 +1,93 @@
+/* Shared layout for every patcher site (same file on all of them).
+   Only structure lives here; colours, fonts, borders and decals come from the site's skin.css. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 var(--body-size, 1rem)/1.55 var(--body-font); color: var(--ink); background: var(--bg-color);
+       overflow-x: hidden; overflow-wrap: anywhere; }
+img { max-width: 100%; }
+
+/* full-window background art: the skin draws into #bg (canvas) and #decals (stickers) */
+#bg, #decals { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#bg { width: 100vw; height: 100vh; }
+.decal { position: absolute; }
+
+/* network strip: our other patchers and projects */
+.net { position: relative; z-index: 3; display: flex; align-items: stretch; gap: 4px; padding: 0 12px;
+       overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.net::-webkit-scrollbar { display: none; }
+.corner-logo { position: absolute; z-index: 4; top: 4px; left: 12px; height: 66px; transform: rotate(-5deg);
+               filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); pointer-events: auto; }
+.net { padding-left: 200px; }
+@media (max-width: 700px) { .corner-logo { height: 40px; top: 2px; left: 6px; } .net { padding-left: 122px; } }
+.net a.site, .net span.site { display: flex; align-items: center; gap: 6px; padding: 8px 14px 7px; text-decoration: none; }
+.net .site small { font-size: .72em; }
+
+/* the page: fixed width, centred on the background */
+.page { position: relative; z-index: 1; max-width: var(--page-w, 1240px); margin: 16px auto 40px; padding: 0 14px; }
+
+.banner { position: relative; display: flex; align-items: center; gap: 18px; min-height: 140px; padding: 14px 28px 30px; }
+.banner .mascot { position: absolute; left: -36px; bottom: -8px; height: 210px; z-index: 2; }   /* add mascot.png to show it */
+.banner:has(.mascot) .titles { padding-left: 150px; }
+.banner h1 { margin: 0; }
+.banner .lede { margin: 6px 0 0; max-width: 60ch; }
+.banner .decal { position: absolute; z-index: 1; }
+
+.icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin: 10px 0 6px; padding: 6px 12px 8px; }
+.icons a { display: grid; justify-items: center; gap: 2px; min-width: 84px; padding: 4px 6px; text-decoration: none; }
+.icons svg { width: 34px; height: 34px; transition: transform .2s; }
+.icons a:hover svg { transform: translateY(-2px) rotate(-6deg); }   /* the little wiggle, on every site */
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w, 340px); gap: 26px 20px; margin-top: 30px; align-items: start; }
+.col, .side { display: grid; gap: 30px; }
+
+/* a box with a tab-shaped title sitting on its top edge */
+.box { position: relative; scroll-margin-top: 30px; }
+.box { margin-top: 18px; }
+/* tabs = flat folder tabs on the box edge (rounded top only, no shadow, no hover); buttons = raised pills. Keep them apart. */
+.box > .tab { position: absolute; bottom: calc(100% - 4px); left: 22px; z-index: 1; margin: 0; padding: 0 18px; height: 38px; display: flex; align-items: center; box-sizing: border-box;   /* same tab size on every site */
+              border-radius: 14px 14px 0 0 !important; border-bottom: 0 !important; box-shadow: none !important; transform: none !important; }
+.box > .body { padding: 28px 20px 18px; }
+.box p, .box ul, .box ol { margin: .55em 0; }
+.box ul, .box ol { padding-left: 1.3em; }
+.box li { margin: .25em 0; }
+
+/* the patch panel: the hero box, framed like the toy's screen */
+.hero > .body { padding: 30px 24px 20px; }
+.screen { display: flex; align-items: center; gap: 16px; padding: 10px 14px; margin-bottom: 14px; }
+#pet { width: 134px; height: 132px; flex: none; image-rendering: pixelated; order: 2; }   /* EggHime (mascot pixel sprite) at 2x, on the right of the screen */
+#log, #ulog { flex: 1; min-width: 0; white-space: pre-wrap; min-height: 3.6em; }
+.steps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.slot { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 14px; cursor: pointer; }
+.slot > span:nth-child(2) { min-width: 0; }
+.slot .num { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+.slot b, .slot small, .slot .file { display: block; }
+.slot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.buttons { display: flex; justify-content: center; margin-top: 16px; }
+#go, #ugo { min-width: 220px; max-width: 100%; padding: 12px 30px; cursor: pointer; }
+#go:disabled, #ugo:disabled { cursor: default; }
+#out, #uout { display: grid; gap: 10px; margin-top: 14px; }
+a.dl { display: block; padding: 8px 14px; text-decoration: none; }
+#ulog { display: block; margin-top: 16px; padding: 10px 14px; }
+.then { margin-top: 14px; padding: 10px 14px; }
+
+details { margin: .4em 0; }
+summary { cursor: pointer; width: fit-content; }
+.report-btn { display: inline-block; margin-top: 8px; padding: 6px 18px; text-decoration: none; }
+
+footer { position: relative; z-index: 1; text-align: center; margin: 34px auto 0; padding: 8px 14px; max-width: 96ch; font-size: .9em; text-wrap: balance; }
+
+a:focus-visible, button:focus-visible, summary:focus-visible, .slot:has(input:focus-visible) {
+  outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
+
+@media (max-width: 780px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .banner { min-height: 0; padding: 18px 18px 30px; }
+  .banner .mascot { display: none; }
+  .banner:has(.mascot) .titles { padding-left: 0; }
+  .hero > .body { padding: 30px 14px 18px; }
+  #pet { width: 67px; height: 66px; }
+  .icons a { min-width: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
