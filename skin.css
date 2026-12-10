@@ -18,14 +18,14 @@
        -webkit-mask: radial-gradient(9px at 9px 100%, #0000 98%, #000) -9px 0 / 18px 100%;
                mask: radial-gradient(9px at 9px 100%, #0000 98%, #000) -9px 0 / 18px 100%; }
 .net .home { color: var(--star); font-size: 1rem; }
-.net a.site { color: var(--lilac-l); border-radius: 0 0 14px 14px; }
+.net a.site { color: var(--lilac-l); border-radius: 0; }
 .net a.site:hover { color: #fff; background: #ffffff14; }
 .net .site[aria-current] { background: var(--pink); color: #fff; }
 .net span.site { color: #8d7fb8; }
 .net .site small { font-family: var(--body-font); }
 
 /* banner: a window onto the glitter shell, stickers on top, black clouds along the bottom like the toy */
-.banner { border-radius: 34px 34px 0 0; overflow: visible;
+.banner { border-radius: 0; overflow: visible;
           background: radial-gradient(120% 140% at 30% 0%, #6a4fc4 0%, var(--night) 55%, var(--night-d) 100%);
           border: 5px solid var(--lilac); border-bottom: 0; box-shadow: inset 0 0 0 3px #ffffff55; }
 .banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 30px;
@@ -37,29 +37,29 @@
 .banner .lede { color: var(--lilac-l); font-weight: 700; }
 
 /* icon menu: sits on the black band, like the toy's three buttons */
-.icons { background: var(--black); border-radius: 0 0 34px 34px; border: 5px solid var(--lilac); border-top: 0; margin-top: 0; }
-.icons a { color: var(--lilac-l); font-weight: 700; font-size: .88rem; border-radius: 16px; }
+.icons { background: var(--black); border-radius: 0; border: 5px solid var(--lilac); border-top: 0; margin-top: 0; }
+.icons a { color: var(--lilac-l); font-weight: 700; font-size: .88rem; border-radius: 0; }
 .icons a:hover { background: #ffffff12; color: #fff; }
 .icons svg { filter: drop-shadow(0 2px 0 #000); }
 
 /* boxes: clear acrylic over glitter, lilac rim, sticker tab */
-.box > .body { background: #ffffffee; border: 4px solid var(--lilac); border-radius: 24px; box-shadow: inset 0 0 0 3px #fff, 0 6px 0 #0004; }
-.box > .tab { font: 400 1.08rem/1.3 var(--display); color: var(--ink); background: var(--star); border-radius: 14px;
+.box > .body { background: #ffffffee; border: 4px solid var(--lilac); border-radius: 0; box-shadow: inset 0 0 0 3px #fff, 0 6px 0 #0004; }
+.box > .tab { font: 400 1.08rem/1.3 var(--display); color: var(--ink); background: var(--star); border-radius: 0;
               border: 3px solid var(--ink); box-shadow: 0 0 0 4px #fff; transform: rotate(-2deg); }
 .box.pink > .tab { background: var(--pink-l); }
 .box.lilac > .tab { background: var(--lilac-l); }
 .box b { color: var(--ink); }
 .box small { color: var(--dim); }
-code { font-size: .9em; background: var(--lilac-l); padding: 0 4px; border-radius: 4px; }
+code { font-size: .9em; background: var(--lilac-l); padding: 0 4px; border-radius: 0; }
 
 /* hero: the toy itself. Glitter-pink shell rim around a cream screen */
-.hero > .body { position: relative; isolation: isolate; overflow: hidden; border: 4px solid #fff; border-radius: 46px;
+.hero > .body { position: relative; isolation: isolate; overflow: hidden; border: 4px solid #fff; border-radius: 0;
   box-shadow: 0 0 0 4px var(--pink), 0 9px 0 4px #0005; background: #f8bddb; }
 .hero > .body > .checker { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .hero .tab { background: var(--pink-l); }
-.screen { background: #fff9ec; border: 5px solid var(--ink); border-radius: 14px; box-shadow: inset 0 0 0 3px #f4e6c8;
+.screen { background: #fff9ec; border: 5px solid var(--ink); border-radius: 0; box-shadow: inset 0 0 0 3px #f4e6c8;
           font: 400 1.25rem/1.3 var(--pixel); }
-.slot { background: #ffffffe8; border: 3px solid var(--ink); border-radius: 18px; transition: transform .15s; }
+.slot { background: #ffffffe8; border: 3px solid var(--ink); border-radius: 0; transition: transform .15s; }
 .slot:hover { transform: translateY(-2px); }
 .slot .num { font: 400 1.25rem/1 var(--pixel); background: var(--lilac-l); border: 3px solid var(--ink); border-radius: 50%; }
 .slot b { font-weight: 800; }
@@ -69,17 +69,17 @@ code { font-size: .9em; background: var(--lilac-l); padding: 0 4px; border-radiu
 .slot.ok .num { background: var(--star); }
 
 #go, #ugo { font: 400 1.15rem/1.2 var(--display); color: var(--ink); background: var(--star); border: 4px solid var(--ink);
-            border-radius: 999px; box-shadow: 0 0 0 4px #fff, 0 7px 0 4px var(--ink); transition: transform .12s, box-shadow .12s; }
+            border-radius: 0; box-shadow: 0 0 0 4px #fff, 0 7px 0 4px var(--ink); transition: transform .12s, box-shadow .12s; }
 #go:hover:not(:disabled), #ugo:hover:not(:disabled) { transform: translateY(-2px); }
 #go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 4px #fff, 0 2px 0 4px var(--ink); }
 #go:disabled, #ugo:disabled { background: #e2dcf0; color: var(--dim); }
 
-a.dl { background: #fff7d1; border: 3px solid var(--ink); border-radius: 16px; color: var(--ink); font-weight: 800; }
+a.dl { background: #fff7d1; border: 3px solid var(--ink); border-radius: 0; color: var(--ink); font-weight: 800; }
 a.dl small { display: block; font-weight: 400; }
-#ulog { font: 400 1.25rem/1.3 var(--pixel); background: #fff9ec; border: 4px solid var(--ink); border-radius: 12px; }
-.then { background: var(--lilac-l); border-radius: 16px; }
+#ulog { font: 400 1.25rem/1.3 var(--pixel); background: #fff9ec; border: 4px solid var(--ink); border-radius: 0; }
+.then { background: var(--lilac-l); border-radius: 0; }
 .warnbox > .body { background: #fff7d1ee; }
-.report-btn { font: 400 1rem/1.3 var(--display); color: var(--ink); background: var(--pink-l); border: 3px solid var(--ink); border-radius: 999px; }
+.report-btn { font: 400 1rem/1.3 var(--display); color: var(--ink); background: var(--pink-l); border: 3px solid var(--ink); border-radius: 0; }
 .report-btn:hover { background: #ffc2de; }
 summary { font-weight: 800; }
 
@@ -123,5 +123,5 @@ footer a { color: #fff; }
 .report-btn { background: var(--star); border: 3px solid var(--ink); box-shadow: 0 0 0 3px #fff, 0 5px 0 3px var(--ink); transition: transform .12s; }
 .report-btn:hover { background: #fff07a; transform: translateY(-2px); }
 .more-btn { display: inline-block; margin-top: 10px; padding: 6px 20px; text-decoration: none; font: 400 1rem/1.3 var(--display); color: var(--ink);
-  background: var(--star); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 0 0 3px #fff, 0 5px 0 3px var(--ink); transition: transform .12s; }
+  background: var(--star); border: 3px solid var(--ink); border-radius: 0; box-shadow: 0 0 0 3px #fff, 0 5px 0 3px var(--ink); transition: transform .12s; }
 .more-btn:hover { background: #fff07a; transform: translateY(-2px); }

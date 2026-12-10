@@ -45,7 +45,7 @@ img { max-width: 100%; }
 .box { margin-top: 18px; }
 /* tabs = flat folder tabs on the box edge (rounded top only, no shadow, no hover); buttons = raised pills. Keep them apart. */
 .box > .tab { position: absolute; bottom: calc(100% - 4px); left: 22px; z-index: 1; margin: 0; padding: 0 18px; height: 38px; display: flex; align-items: center; box-sizing: border-box;   /* same tab size on every site */
-              border-radius: 14px 14px 0 0 !important; border-bottom: 0 !important; box-shadow: none !important; transform: none !important; }
+              border-radius: 0!important; border-bottom: 0 !important; box-shadow: none !important; transform: none !important; }
 .box > .body { padding: 28px 20px 18px; }
 .box p, .box ul, .box ol { margin: .55em 0; }
 .box ul, .box ol { padding-left: 1.3em; }
