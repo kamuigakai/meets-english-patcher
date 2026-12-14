@@ -16,8 +16,13 @@ entirely in your browser tab; your files are never uploaded.
 - `<your rom>_english.bin`: the patched ROM, for emulators.
 - `<your rom>.tpatch`: the same patch for the Eggtomo emulator app (coming later;
   put it next to the original Japanese ROM, with the same name).
-- `<your rom>.omlang` (press **Make the Open Meets file** after patching): English for
-  the Open Meets Android app, which only takes original ROMs. Give the app your
+- `<your rom>_open_meets.bin` (press **Make the Open Meets ROM** after patching): the
+  patched ROM for the Open Meets Android app, which only takes ROMs it recognises.
+  16 bytes of unused leftover text are changed so it has the original's fingerprint.
+  Use it in Open Meets only, for a version you haven't added there yet: the app keeps
+  whichever ROM of a version came first. Names can be typed in English.
+- `<your rom>.omlang` (press **Make the Open Meets language file** after patching): English
+  for a version that is already in Open Meets. Give the app your
   original Japanese ROM, import this file under *Chinese translation > Import Chinese
   patch*, then close and reopen the app. It holds one language file at a time, so import
   again when you switch versions. Typing names stays in Japanese letters there.

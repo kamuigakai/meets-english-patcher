@@ -54,6 +54,19 @@ def omlang(have_en):
     return "%d texts and %d pictures in English." % (rep["entries"], rep["pictures"])
 
 
+def open_meets_rom():
+    """The ROM that was just patched, for the Open Meets app: /work/out_om.bin."""
+    import open_meets
+    with open("/work/jp.bin", "rb") as f:
+        jp = f.read()
+    with open("/work/out.bin", "rb") as f:
+        patched = f.read()
+    data = open_meets.build(jp, patched)
+    with open("/work/out_om.bin", "wb") as f:
+        f.write(data)
+    return "ready. Use it in Open Meets only."
+
+
 def update(have_en):
     """Update a patched ROM or save: patch again (/work/out.bin), then rebuild /work/old.flash
     for it into /work/new.flash (save_update.py)."""

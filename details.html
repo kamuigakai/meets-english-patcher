@@ -185,12 +185,15 @@
       <section class="box" id="emulators" aria-labelledby="emu-t">
         <h2 class="tab" id="emu-t">Emulators and the Eggtomo app</h2>
         <div class="body">
-          <p>Patching gives you two files, and a third one if you ask for it:</p>
+          <p>Patching gives you two files, and two more if you ask for them:</p>
           <ul>
             <li><code>_english.bin</code>: the whole translated game, for emulators.</li>
             <li><code>.tpatch</code>: just the changes, for the Eggtomo app (coming later). Keep your original ROM next to
               it, with the same name; the app puts the translation on when it starts the game.</li>
-            <li><code>.omlang</code>: English for the Open Meets app, which only takes original ROMs. Some longer texts are in
+            <li><code>_open_meets.bin</code>: the translated game for the Open Meets app, which only takes ROMs it recognises.
+              16 bytes of unused leftover text are changed so the app recognises it. Use it there only, and only for a version
+              you haven't added to the app yet.</li>
+            <li><code>.omlang</code>: English for the Open Meets app when your Japanese ROM is already in it. Some longer texts are in
               narrower letters there, because each line has to fit in the space of the Japanese one.</li>
           </ul>
           <p>Pet saves are updated for tg18-emu-win (the nijiiro-egg Meets/On emulator for Windows) and the Eggtomo app.

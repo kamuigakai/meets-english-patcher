@@ -68,7 +68,10 @@ go.onclick = async () => {
     const stem = jp.name.replace(/\.bin$/i, "");
     link(py.FS.readFile("/work/out.bin"), stem + "_english.bin", "Patched ROM (for emulators)");
     link(py.FS.readFile("/work/out.tpatch"), stem + ".tpatch", "Eggtomo patch");
-    omlangButton(stem, !!en, text);
+    makeButton("Make the Open Meets ROM", stem + "_open_meets.bin", "The English ROM for the Open Meets app",
+      "web_main.open_meets_rom()", "/work/out_om.bin", text);
+    makeButton("Make the Open Meets language file", stem + ".omlang", "English for the Open Meets app, to use with your original ROM",
+      `web_main.omlang(${en ? "True" : "False"})`, "/work/out.omlang", text);
   }
   go.disabled = false;
 };
@@ -116,23 +119,23 @@ ugo.onclick = async () => {
   ugo.disabled = false;
 };
 
-// Open Meets doesn't take patched ROMs, it takes a language file. Made on request: it takes a while.
-function omlangButton(stem, haveEn, text) {
+// Files for the Open Meets app (a ROM it recognises, or a language file). Made on request: they take a while.
+function makeButton(label, name, title, code, path, text) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "dl";
-  b.innerHTML = "♡ Make the Open Meets file<br><small>" + stem + ".omlang</small>";
-  b.title = "English for the Open Meets app, to use with your original ROM";
+  b.innerHTML = "♡ " + label + "<br><small>" + name + "</small>";
+  b.title = title;
   b.onclick = async () => {
     b.disabled = go.disabled = ugo.disabled = true;
     say("Making the Open Meets file… (takes a few seconds)");
     pet("busy");
     await new Promise(r => setTimeout(r, 30));
     try {
-      const msg = py.runPython(`web_main.omlang(${haveEn ? "True" : "False"})`);
-      link(py.FS.readFile("/work/out.omlang"), stem + ".omlang", "Open Meets language file");
+      const msg = py.runPython(code);
+      link(py.FS.readFile(path), name, title);
       b.remove();
-      say(text + "\nOpen Meets file: " + msg);
+      say(text + "\n" + name + ": " + msg);
       pet("done");
     } catch (e) {
       say("Something went wrong:\n" + e);
