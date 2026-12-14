@@ -1394,7 +1394,7 @@ def combo_cells(big_font, ink=1):
 # letters (2 px apart in the big font, 1 px in the small) cut into consecutive character cells, so
 # 'PRINCESS PALACE' takes 9 cells instead of 15. '{PRINCESS PALACE}' in a translation; the cells go
 # into the font's unused codes (tg18_patch.word_codes), only for the words listed here.
-WORDS = ["PRINCESS PALACE", "WAGASHI VILLAGE", "CONGRATS!", "PLAYED"]
+WORDS = ["PRINCESS PALACE", "WAGASHI VILLAGE", "CONGRATS!", "PLAYED", "TCHI"]
 
 
 def word_strip(word, big_font):

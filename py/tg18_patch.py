@@ -322,8 +322,8 @@ def main():
     n = IR.apply_by_md5(rom, orig, rec_path, fonts, en is not None, force=fallback)
     print("image recipes: %d applied" % n)
     rows = apply_picker(rom, orig)
-    print("name picker: %s, name suffix copies: %d" % ("%d English rows" % rows if rows else "NOT FOUND",
-                                                       apply_suffix_copies(rom, orig, refs_of, tm)))
+    free, n = apply_suffix_copies(rom, orig, refs_of, tm, free, p)
+    print("name picker: %s, name suffix copies: %d" % ("%d English rows" % rows if rows else "NOT FOUND", n))
     print("family photo copy: %d" % apply_family_copy(rom, orig, refs_of))
     free, n = apply_letter_lines(rom, orig, free, p)
     print("letter screen lines: %d" % n)
@@ -645,22 +645,38 @@ def apply_picker(rom, orig):
     return rows
 
 
-def apply_suffix_copies(rom, orig, refs_of, tm):
+def apply_suffix_copies(rom, orig, refs_of, tm, free, p):
     """The 'っち' after a pet's name is appended by copying 5 bytes (2 letters + 1 end byte)
     into a zeroed 25/24/20-byte buffer after the (max 5-letter) name; English 'TCHI' needs 9
-    (as in the English On: movs r2,#9). Patched at every 'movs r2,#5; ldr r1,=っち'."""
+    (as in the English On: movs r2,#9). Patched at every 'movs r2,#5; ldr r1,=っち'.
+    Two places have no room for that after a 5-6 letter name: the link data (18 bytes, then the next
+    value sent to the other toy) and the baby naming (20 bytes). They are the two whose literal is used
+    twice; they get TCHI condensed into 2 cells, so the copy stays 5 bytes as in the Japanese."""
     n = 0
     sites = []
+    short = None
     for a, t, c in strings(orig, 0x100000, 0x1E0000):
         if t != "っち" or len(tm.get(jp_key(t), [""])[0]) != 4:
             continue
         for lit, k in refs_of.get(a, []):
+            here = []
             for i in range(lit - 1020, lit, 2):
                 h = struct.unpack_from("<H", orig, i)[0]
                 if h >> 8 == 0x49 and ((i + 4) & ~3) + (h & 0xFF) * 4 == lit and orig[i - 2:i] == b"\x05\x22":
+                    here.append(i)
+            if len(here) == 2 and NAME_COMBOS:
+                if short is None:
+                    e = B.encode("{TCHI}")
+                    if len(e) != 6 or free + 8 > p["free"][1]:
+                        sys.exit("no room for the short name suffix")
+                    rom[free:free + 6] = e
+                    short, free = free, free + 8
+                struct.pack_into("<I", rom, lit, 0x20000000 + short)
+            else:
+                for i in here:
                     rom[i - 2] = 9
-                    n += 1
-                    sites.append(i)
+            n += len(here)
+            sites += here
     # The baby-name check screen draws the first 6 + 2 letters of name + suffix as sprites 13 px
     # apart from an 8-slot table, so a 5-6 letter name shows 'BANANATC' (10 sprites would not fit
     # the screen and would overrun the table). CHECK_NAME_ONLY: that screen copies no suffix
@@ -671,7 +687,7 @@ def apply_suffix_copies(rom, orig, refs_of, tm):
         for i in sites:
             if i - 0x1A in sites:
                 rom[i - 2] = 0
-    return n
+    return free, n
 
 
 FAMILY_KEY = "6cde1262dfba7d11"  # jp_key of the photo caption word (FAMILY, 5 kana)

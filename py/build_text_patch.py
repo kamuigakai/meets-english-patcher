@@ -192,9 +192,14 @@ def string_refs(rom):
     so the literal is moved to new - k."""
     out = {}
     lo, hi = 0x20100000, 0x201E0000
+    half = struct.unpack_from("<%dH" % (REF_AREA // 2 + 4), rom, 0)
+    loaded = {((i + 2) & ~1) * 2 + (h & 0xFF) * 4 for i, h in enumerate(half) if h >> 11 == 9}
     for i in range(0, REF_AREA, 4):
         v = struct.unpack_from("<I", rom, i)[0]
         if lo <= v < hi:
+            # 'ldr r1,[pc,#n]; movs r0,#0x1d; bl' reads as 201D49nn: code, not a pointer
+            if i not in loaded and half[i // 2] >> 11 == 9 and half[i // 2 + 2] >> 11 == 30 and half[i // 2 + 3] >> 11 == 31:
+                continue
             out.setdefault(v - 0x20000000, []).append((i, 0))
     for i in range(0, REF_AREA - 2, 2):
         hw = struct.unpack_from("<H", rom, i)[0]
