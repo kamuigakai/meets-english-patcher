@@ -1331,7 +1331,7 @@ COMBO_BIG = {
     "R": "XXX.|X..X|X..X|XXX.|X.X.|X..X", "S": ".XXX|X...|.XX.|...X|...X|XXX.",
     "M": "X...X|XX.XX|X.X.X|X...X|X...X|X...X", "W": "X...X|X...X|X...X|X.X.X|XX.XX|X...X",
     # for WORDS only (no combo uses them)
-    "G": ".XXX|X...|X...|X.XX|X..X|.XXX", "V": "X.X|X.X|X.X|X.X|.X.|.X.", "!": "X|X|X|X|.|X", " ": "..",
+    "D": "XXX.|X..X|X..X|X..X|X..X|XXX.", "G": ".XXX|X...|X...|X.XX|X..X|.XXX", "V": "X.X|X.X|X.X|X.X|.X.|.X.", "!": "X|X|X|X|.|X", " ": "..",
 }
 COMBO_SMALL = {
     "A": ".X.|X.X|X.X|XXX|X.X|X.X|X.X|X.X", "B": "XX.|X.X|X.X|XX.|X.X|X.X|X.X|XX.",
@@ -1344,7 +1344,7 @@ COMBO_SMALL = {
     "S": ".XX|X..|X..|.X.|..X|..X|..X|XX.", "T": "XXX|.X.|.X.|.X.|.X.|.X.|.X.|.X.",
     "U": "X.X|X.X|X.X|X.X|X.X|X.X|X.X|XXX", "W": "X.X|X.X|X.X|X.X|X.X|XXX|XXX|X.X",
     "Y": "X.X|X.X|X.X|.X.|.X.|.X.|.X.|.X.",
-    "G": ".XX|X..|X..|X..|X.X|X.X|X.X|.XX", "V": "X.X|X.X|X.X|X.X|X.X|X.X|.X.|.X.", "!": "X|X|X|X|X|X|.|X",
+    "D": "XX.|X.X|X.X|X.X|X.X|X.X|X.X|XX.", "G": ".XX|X..|X..|X..|X.X|X.X|X.X|.XX", "V": "X.X|X.X|X.X|X.X|X.X|X.X|.X.|.X.", "!": "X|X|X|X|X|X|.|X",
     " ": "..",
 }
 # picker rows (in this order after the A-Z / digit / symbol rows); the combos' codes follow the list
@@ -1394,7 +1394,7 @@ def combo_cells(big_font, ink=1):
 # letters (2 px apart in the big font, 1 px in the small) cut into consecutive character cells, so
 # 'PRINCESS PALACE' takes 9 cells instead of 15. '{PRINCESS PALACE}' in a translation; the cells go
 # into the font's unused codes (tg18_patch.word_codes), only for the words listed here.
-WORDS = ["PRINCESS PALACE", "WAGASHI VILLAGE", "CONGRATS!"]
+WORDS = ["PRINCESS PALACE", "WAGASHI VILLAGE", "CONGRATS!", "PLAYED"]
 
 
 def word_strip(word, big_font):

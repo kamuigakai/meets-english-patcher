@@ -34,6 +34,9 @@ SITES = {
     "advance": ("b04618e02d4b4b441a009b88", "93800235013c2406240e2b78", "0c33", "0a33"),  # big font 12 -> 10 px
     "centring": ("a94200dd2c000925002f00d1", "65438021491b491009040914", "0335", "0135"),  # centring width 9+3 -> 9+1
     "line_cap": ("0025013502346678002efad1", "0925002f00d1033565438021", "0c00a94200dd2c00", "2c00c046c046c046"),  # per-line cap: count = length
+    # the drawing loop stops at the right screen edge (x >= 120) instead of at a letter count: x is a byte,
+    # so a longer line wrapped round and came back in from the left as green / blue blocks
+    "edge_stop": ("9b880c3393800235", "2b78002b", "013c2406240e", "b488783ce40f"),
     "draw_cap": ("039201930eab20cb1f7810ab", "020083008446634499003f4b", "1c78", "4024"),  # draw routine's caller-given cap -> 64
 }
 
@@ -313,6 +316,7 @@ def main():
     rec_path = os.path.join(TR, "sanrio_image_recipes.json")
     import image_recipes as IR
     fonts = {"big": IR.Font(lb, db, pb, 10, 14, 10, B.PUNCT_CELLS), "small": IR.Font(ls, ds, ps, 8, 9, 9, B.PUNCT_CELLS)}
+    apply_quiz_tag(rom, orig)
     n = IR.apply_by_md5(rom, orig, rec_path, fonts, en is not None, force=fallback)
     print("image recipes: %d applied" % n)
     rows = apply_picker(rom, orig)
@@ -333,6 +337,29 @@ def main():
     if len(sys.argv) > 4:
         write_tpatch(orig, rom, sys.argv[4], p)
     print("free space used: %d of %d bytes" % (free - p["free"][0], p["free"][1] - p["free"][0]))
+
+
+# Sanrio's PAL QUIZ: the question bubble (120x37, 4 bpp, 4 colours; in the quiz code's own data, which
+# the picture scan doesn't cover) has a dark tag with the kanji for "question" -> a white Q on the tag.
+QUIZ_BUBBLE = bytes.fromhex("7825040001ff07e0ffff6000033f")
+QUIZ_Q = ("..#####..", ".##...##.", "##.....##", "##.....##", "##.....##", "##..##.##", ".##..###.", "..######.", "......###")
+
+
+def apply_quiz_tag(rom, orig):
+    a = orig.find(QUIZ_BUBBLE, 0x100000, 0x1E0000)
+    if a < 0 or orig.find(QUIZ_BUBBLE, a + 1, 0x1E0000) >= 0:
+        return 0
+    p = a + len(QUIZ_BUBBLE)
+    # the tag's own pixels (row 3, x 4-23: dark edge, strokes, dark edge), or leave it alone
+    if orig[p + 3 * 60 + 2:p + 3 * 60 + 12] != bytes.fromhex("12111211121112112112"):
+        return 0
+    for y in range(3, 14):
+        for x in range(5, 21):
+            gx, gy = x - 8, y - 4
+            v = 1 if 0 <= gy < len(QUIZ_Q) and 0 <= gx < 9 and QUIZ_Q[gy][gx] == "#" else 2
+            i = p + y * 60 + x // 2
+            rom[i] = (rom[i] & 0xF0 | v) if x % 2 == 0 else (rom[i] & 0x0F | v << 4)
+    return 1
 
 
 # Small gameplay tweaks for reading English, per ROM (keyed by a fingerprint of its code:
