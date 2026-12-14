@@ -74,8 +74,10 @@ code { font-size: .9em; background: var(--lilac-l); padding: 0 4px; border-radiu
 #go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 4px #fff, 0 2px 0 4px var(--ink); }
 #go:disabled, #ugo:disabled { background: #e2dcf0; color: var(--dim); }
 
-a.dl { background: #fff7d1; border: 3px solid var(--ink); border-radius: 0; color: var(--ink); font-weight: 800; }
-a.dl small { display: block; font-weight: 400; }
+a.dl, button.dl { background: #fff7d1; border: 3px solid var(--ink); border-radius: 0; color: var(--ink); font-weight: 800; }
+button.dl { font-family: inherit; font-size: inherit; line-height: inherit; text-align: inherit; cursor: pointer; }
+button.dl:disabled { cursor: default; opacity: .6; }
+a.dl small, button.dl small { display: block; font-weight: 400; }
 #ulog { font: 400 1.25rem/1.3 var(--pixel); background: #fff9ec; border: 4px solid var(--ink); border-radius: 0; }
 .then { background: var(--lilac-l); border-radius: 0; }
 .warnbox > .body { background: #fff7d1ee; }

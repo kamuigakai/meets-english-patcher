@@ -68,6 +68,7 @@ go.onclick = async () => {
     const stem = jp.name.replace(/\.bin$/i, "");
     link(py.FS.readFile("/work/out.bin"), stem + "_english.bin", "Patched ROM (for emulators)");
     link(py.FS.readFile("/work/out.tpatch"), stem + ".tpatch", "Eggtomo patch");
+    omlangButton(stem, !!en, text);
   }
   go.disabled = false;
 };
@@ -114,6 +115,34 @@ ugo.onclick = async () => {
   }
   ugo.disabled = false;
 };
+
+// Open Meets doesn't take patched ROMs, it takes a language file. Made on request: it takes a while.
+function omlangButton(stem, haveEn, text) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "dl";
+  b.innerHTML = "♡ Make the Open Meets file<br><small>" + stem + ".omlang</small>";
+  b.title = "English for the Open Meets app, to use with your original ROM";
+  b.onclick = async () => {
+    b.disabled = go.disabled = ugo.disabled = true;
+    say("Making the Open Meets file… (takes a few seconds)");
+    pet("busy");
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      const msg = py.runPython(`web_main.omlang(${haveEn ? "True" : "False"})`);
+      link(py.FS.readFile("/work/out.omlang"), stem + ".omlang", "Open Meets language file");
+      b.remove();
+      say(text + "\nOpen Meets file: " + msg);
+      pet("done");
+    } catch (e) {
+      say("Something went wrong:\n" + e);
+      pet("error");
+      b.disabled = false;
+    }
+    go.disabled = ugo.disabled = false;
+  };
+  out.appendChild(b);
+}
 
 function link(bytes, name, label, box = out) {
   const a = document.createElement("a");

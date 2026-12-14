@@ -43,6 +43,17 @@ def run(have_en):
             identify("/work/jp.bin"), identify("/work/en.bin") if have_en else "None")
 
 
+def omlang(have_en):
+    """The language file for the Open Meets app, from the ROM that was just patched: /work/out.omlang."""
+    import omlang as om
+    read = lambda p: open(p, "rb").read()
+    en = read("/work/en.bin") if have_en else None
+    data, rep = om.build(read("/work/jp.bin"), read("/work/out.bin"), om.font_sheets(en))
+    with open("/work/out.omlang", "wb") as f:
+        f.write(data)
+    return "%d texts and %d pictures in English." % (rep["entries"], rep["pictures"])
+
+
 def update(have_en):
     """Update a patched ROM or save: patch again (/work/out.bin), then rebuild /work/old.flash
     for it into /work/new.flash (save_update.py)."""

@@ -66,7 +66,7 @@ img { max-width: 100%; }
 #go, #ugo { min-width: 220px; max-width: 100%; padding: 12px 30px; cursor: pointer; }
 #go:disabled, #ugo:disabled { cursor: default; }
 #out, #uout { display: grid; gap: 10px; margin-top: 14px; }
-a.dl { display: block; padding: 8px 14px; text-decoration: none; }
+a.dl, button.dl { display: block; padding: 8px 14px; text-decoration: none; }
 #ulog { display: block; margin-top: 16px; padding: 10px 14px; }
 .then { margin-top: 14px; padding: 10px 14px; }
 

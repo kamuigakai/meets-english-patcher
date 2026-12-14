@@ -5,6 +5,7 @@
  "py/backup_font.py",
  "py/tg18_text.py",
  "py/save_update.py",
+ "py/omlang.py",
  "py/web_main.py",
  "translations/tm.tsv",
  "translations/images_fairy.tsv",

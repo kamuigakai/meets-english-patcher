@@ -138,8 +138,9 @@
      120,
      15
     ],
-    "index": 15,
-    "font": "big"
+    "index": 8,
+    "font": "big",
+    "outline": 9
    }
   ],
   "jp_md5": "95664b276b52a44302fd93f278cc6ece"
@@ -365,7 +366,7 @@
      6,
      32,
      110,
-     14
+     15
     ],
     "index": 1
    },
@@ -378,7 +379,6 @@
      16
     ],
     "index": 5,
-    "outline": 0,
     "font": "big"
    }
   ],
@@ -423,8 +423,7 @@
      60
     ],
     "index": [
-     1,
-     5
+     1
     ],
     "with": 0
    },
@@ -436,8 +435,9 @@
      108,
      60
     ],
-    "index": 5,
-    "font": "small"
+    "index": 1,
+    "font": "small",
+    "adv": 8
    }
   ],
   "jp_md5": "2d903ecf0934e2813a7e149603c66b3f"
@@ -490,7 +490,7 @@
      44,
      36
     ],
-    "index": 1,
+    "index": 4,
     "font": "small"
    }
   ],
@@ -517,7 +517,7 @@
      60,
      14
     ],
-    "index": 0,
+    "index": 5,
     "font": "big",
     "align": "left"
    },
@@ -538,7 +538,7 @@
      38,
      10
     ],
-    "index": 0,
+    "index": 5,
     "font": "small",
     "align": "left"
    },
@@ -568,7 +568,7 @@
      34,
      14
     ],
-    "index": 0,
+    "index": 5,
     "font": "big"
    },
    {
@@ -583,12 +583,12 @@
    {
     "text": "YR",
     "box": [
-     105,
+     102,
      82,
      16,
      10
     ],
-    "index": 0,
+    "index": 5,
     "font": "small",
     "align": "left"
    }
@@ -616,7 +616,7 @@
      76,
      14
     ],
-    "index": 3,
+    "index": 2,
     "font": "small"
    }
   ],
@@ -633,7 +633,7 @@
      118,
      56
     ],
-    "index": 3
+    "index": 2
    },
    {
     "text": "COME VISIT US/ANY TIME!/LOVE, MOM&DAD",
@@ -643,7 +643,7 @@
      122,
      50
     ],
-    "index": 5,
+    "index": 8,
     "font": "small"
    }
   ],

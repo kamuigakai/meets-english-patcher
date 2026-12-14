@@ -16,8 +16,8 @@
 <!-- fonts: Google Fonts for the prototype; self-host before publishing -->
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="layout.css?v=28">
-<link rel="stylesheet" href="skin.css?v=28">
+<link rel="stylesheet" href="layout.css?v=29">
+<link rel="stylesheet" href="skin.css?v=29">
 </head>
 <body data-state="idle" data-site="meets-english">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -126,6 +126,15 @@
         <h2 class="tab" id="new-t">What's new</h2>
         <div class="body">
           <details open>
+            <summary>2026-12-13</summary>
+            <ul>
+              <li>New: English for the Open Meets app. Patch, then press "Make the Open Meets file" (see <a href="#good">Good to know</a>).</li>
+              <li>Fixed: solid blue bars flashing in the speech bubbles, and the green and blue blocks when two toys link.</li>
+              <li>Fixed: pale or green text on some screens when patching without an English dump (status page, parents' letter, low battery).</li>
+              <li>Redrawn POSE picture, YOU GOT A PAL ITEM, and a better ending for the "de gozaru" lines.</li>
+            </ul>
+          </details>
+          <details>
             <summary>2026-12-08</summary>
             <ul>
               <li>New look, and a <a href="details.html">How it works</a> page.</li>
@@ -179,6 +188,9 @@
         <div class="body">
           <p><b>Your files stay on your computer.</b> Everything happens in this browser tab.</p>
           <p>You get a patched <code>.bin</code> for emulators and a <code>.tpatch</code> for the Eggtomo app (keep the original ROM next to it, with the same name).</p>
+          <p><b>Playing in Open Meets?</b> It only takes original ROMs, so give it your Japanese ROM and an <code>.omlang</code> file: patch, then press "Make the Open Meets file".
+            In the app, open Chinese translation &gt; Import Chinese patch, pick the file, then close and reopen the app.
+            It holds one language file at a time, so import again when you switch versions. Typing names stays in Japanese letters there.</p>
           <p>This is a fan project, not made or supported by Bandai. It has no ROM data in it: you need your own dumps.</p>
         </div>
       </section>
@@ -204,9 +216,9 @@
   <symbol id="i-bubble" viewBox="0 0 40 40"><path d="M6 8h28v19H17l-7 7v-7H6Z" fill="#7FE0B4" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="17.5" r="2" fill="#20123F"/><circle cx="20" cy="17.5" r="2" fill="#20123F"/><circle cx="26" cy="17.5" r="2" fill="#20123F"/></symbol>
 </defs></svg>
 
-<script src="sites.js?v=28"></script>
-<script src="site.js?v=28"></script>
-<script src="skin.js?v=28"></script>
+<script src="sites.js?v=29"></script>
+<script src="site.js?v=29"></script>
+<script src="skin.js?v=29"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
 <script src="patcher.js"></script>
 </body>
