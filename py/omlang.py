@@ -142,7 +142,9 @@ class Letters:
         cs = chars(text)
         if style == "pairs":
             w = 6 if big else 5
-            return sum(w if c == " " or len(self.char(c, big, "narrow")) <= w else 2 * w for c in cs)
+            n = sum(w if c == " " or len(self.char(c, big, "narrow")) <= w else 2 * w for c in cs)
+            last = len(self.char(cs[-1], big, "narrow")) if cs else 0
+            return n - (w - last - max((w - 1 - last) // 2, 0) if 0 < last <= w else 0)  # nothing after the last letter
         gap, n = (2 if style == "narrow" and big else 1), 0
         for c in cs:
             g = len(self.char(c, big, style))
@@ -181,13 +183,53 @@ def chars(text):
     return out
 
 
+# The inside of a speech bubble. The toy puts small letters 9 apart, so 12 fit; the app puts them 10 apart.
+BUBBLE = 109
+
+
 def lay_out(text, room, font, longest=999):
     """(style, lines) of the English in lines of room[i] cells, or None. Our own line breaks when they
     fit, else the words poured over the same number of lines."""
     text = re.sub(r"\{([^}]*)\}", r"\1", text)
 
-    def fits(line, n, style):
-        return all(font.width(line, big, style) <= n * CELL[big][0] for big in (True, False))
+    def fits(line, n, style, most=BUBBLE):
+        small = min(n * CELL[False][0], most)
+        return font.width(line, True, style) <= n * CELL[True][0] and font.width(line, False, style) <= small
+
+    def pour(style, most=BUBBLE):
+        """(lines, words left over)"""
+        words, lines = [w for w in text.replace("/", " ").split(" ") if w], []
+        for n in room:
+            cur = ""
+            while words and fits((cur + " " + words[0]).strip(), n, style, most):
+                cur = (cur + " " + words.pop(0)).strip()
+            lines.append(cur)
+        return lines, words
+
+    def spread(style, lines):
+        """A bubble shows two lines at a time, as often as the Japanese needs: shorter English goes over
+        more lines, or the last bubbles stay empty."""
+        used = lambda ls: max([i + 1 for i, x in enumerate(ls) if x], default=0)
+        need = (len(room) - 1) // 2 * 2 + 1
+        if 0 < used(lines) < need:
+            for most in range(BUBBLE, 9, -3):
+                got, over = pour(style, most)
+                if over:
+                    break
+                if used(got) > used(lines):
+                    lines = got
+                if used(lines) >= need:
+                    break
+            u = used(lines)
+            if u == need - 1:  # one short: break one line in two, the last one that can be
+                for i in range(u - 1, -1, -1):
+                    w = lines[i].split(" ")
+                    half = (len(w) + 1) // 2
+                    got = lines[:i] + [" ".join(w[:half]), " ".join(w[half:])] + lines[i + 1:u] + lines[u + 1:]
+                    if len(w) > 1 and "" not in lines[:u] and all(fits(x, n, style) for x, n in zip(got, room)):
+                        lines = got
+                        break
+        return style, lines
 
     for style in Letters.STYLES:
         if style == "medium" and sum(room) > longest:
@@ -196,18 +238,10 @@ def lay_out(text, room, font, longest=999):
         if len(lines) <= len(room):
             lines = lines + [""] * (len(room) - len(lines))
             if all(fits(a, n, style) for a, n in zip(lines, room)):
-                return style, lines
-        if len(room) == 1 and len(lines) > 1:
-            lines = [" ".join(lines)]
-        words = [w for w in text.replace("/", " ").split(" ") if w]
-        lines = []
-        for n in room:
-            cur = ""
-            while words and fits((cur + " " + words[0]).strip(), n, style):
-                cur = (cur + " " + words.pop(0)).strip()
-            lines.append(cur)
-        if not words:
-            return style, lines
+                return spread(style, lines)
+        lines, over = pour(style)
+        if not over:
+            return spread(style, lines)
     return None
 
 
