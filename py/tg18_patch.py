@@ -317,6 +317,8 @@ def main():
     import image_recipes as IR
     fonts = {"big": IR.Font(lb, db, pb, 10, 14, 10, B.PUNCT_CELLS), "small": IR.Font(ls, ds, ps, 8, 9, 9, B.PUNCT_CELLS)}
     apply_quiz_tag(rom, orig)
+    apply_pose(rom, orig)
+    print("text painted in colour: %s" % ("yes" if apply_text_colours(rom, orig) else "no (code not found)"))
     n = IR.apply_by_md5(rom, orig, rec_path, fonts, en is not None, force=fallback)
     print("image recipes: %d applied" % n)
     rows = apply_picker(rom, orig)
@@ -325,6 +327,8 @@ def main():
     print("family photo copy: %d" % apply_family_copy(rom, orig, refs_of))
     free, n = apply_letter_lines(rom, orig, free, p)
     print("letter screen lines: %d" % n)
+    free, n = apply_item_message(rom, orig, refs_of, free, p)
+    print("pal item message: %d" % n)
     n = apply_code_tweaks(rom, orig, en is not None)
     if n:
         print("gameplay tweaks: %d applied" % n)
@@ -337,6 +341,158 @@ def main():
     if len(sys.argv) > 4:
         write_tpatch(orig, rom, sys.argv[4], p)
     print("free space used: %d of %d bytes" % (free - p["free"][0], p["free"][1] - p["free"][0]))
+
+
+# Text used to be painted into the screen buffer as palette numbers, turned into colours in the same
+# place by the pass that composes the screen right after. A toy that shows the buffer in between (the
+# Meets game running on a Paradise) flashes dark blue bars over every speech bubble. Now the text
+# painter writes the real colours and the composer keeps them as they are. All in the space of the old
+# code (copied to SRAM at start), found by pattern: the same routines in all six versions.
+TEXT_PAINT = bytes.fromhex("f0b55f4656464d464446f0b485b082468b4602929846")
+
+
+def apply_text_colours(rom, orig):
+    src, dst, ln = struct.unpack_from("<3I", orig, 0x36C)
+    lo = (src & 0xFFFFFF)
+    hi = lo + ln
+    H = lambda o: struct.unpack_from("<H", orig, o)[0]
+    W = lambda o: struct.unpack_from("<I", orig, o)[0]
+    litat = lambda o: ((o - lo + dst + 4) & ~3) + (H(o) & 0xFF) * 4 - dst + lo  # 'ldr rX,[pc,#n]' -> its word
+
+    def bl_to(o):
+        a, b = H(o), H(o + 2)
+        d = ((a & 0x7FF) << 12) | ((b & 0x7FF) << 1)
+        return o + 4 + d - ((d & 0x400000) << 1)
+
+    def bl(o, to):
+        d = to - o - 4
+        return [0xF000 | (d >> 12) & 0x7FF, 0xF800 | (d >> 1) & 0x7FF]
+
+    paint = orig.find(TEXT_PAINT, lo, hi)
+    if paint < 0 or orig.find(TEXT_PAINT, paint + 1, hi) >= 0:
+        return 0
+    fetch = bl_to(paint + 0x50)  # the pixel fetch: (x, y) -> palette number
+    end = paint + 0x96           # the painter's own literal (the screen buffer's pointer) follows
+    # in the fetch: text pixels are read back from the buffer
+    back = orig.find(bytes.fromhex("1b04"), fetch, paint)
+    while back >= 0 and not (H(back + 2) >> 8 == 0x4A and H(back + 4) == 0x6812 and H(back + 6) == 0x0BDB and H(back + 8) == 0x5A98):
+        back = orig.find(bytes.fromhex("1b04"), back + 2, paint)
+    # the composer: 'bl fetch' followed by the three palette look-ups
+    comp = next((o for o in range(end, min(end + 0x200, hi), 2)
+                 if H(o) >> 11 == 0x1E and H(o + 2) >> 11 == 0x1F and bl_to(o) == fetch and H(o + 4) == 0xAB08 and H(o + 6) == 0x8018), -1)
+    if back < 0 or comp < 0 or W(litat(back + 2)) != W(end):
+        return 0
+    c = comp + 4
+    imm = H(c + 8)                                    # ldrb r2,[r2,#8] (or #4)
+    store = next((o for o in range(comp - 0x60, comp, 2)  # ldr r3,=buffer; ldr r0,[r3]; movs r1,#0x16
+                  if H(o) >> 8 == 0x4B and H(o + 2) == 0x6818 and H(o + 4) == 0x2116), -1)
+    third = litat(c + 0x16)
+    first = W(third) - 0x400 + (imm >> 6 & 31)        # the first of the three palette tables (0x200 apart)
+    if store < 0 or imm & 0xF83F != 0x7812 or H(c + 0x12) != 0x802A or H(c + 0x22) >> 8 != 0x4A:
+        return 0
+    # fetch: give a text pixel back as ~colour (negative = "already a colour")
+    struct.pack_into("<H", rom, back, 0x005B)         # lsls r3,r3,#1
+    struct.pack_into("<2H", rom, back + 6, 0x5A98, 0x43C0)  # ldrh r0,[r3,r2]; mvns r0,r0
+    # painter(r0 = y0, r1 = y1, r2 = x0, r3 = x1), clipped at the right screen edge
+    code = [0xB5FF, 0x0004,                           # push {r0-r7,lr}; movs r4,r0
+            0x9801, 0x4284, None,                     # ldr r0,[sp,#4]; cmp r4,r0; bhi done
+            0x9D02,                                   # ldr r5,[sp,#8]
+            0x9803, 0x4285, None, 0x2D7F, None,       # ldr r0,[sp,#12]; cmp r5,r0; bhi next; cmp r5,#127; bhi next
+            0x0028, 0x0021]                           # movs r0,r5; movs r1,r4
+    code += bl(paint + 2 * len(code), fetch)
+    conv_call = len(code)
+    code += [0, 0, 0x4900 | 0, 0x6809, 0x01E2, 0x1952, 0x0052, 0x5288,  # bl conv; buffer; strh r0,[r2 + r1]
+             0x3501, None]                            # adds r5,#1; b xloop
+    nexty = len(code)
+    code += [0x3401, None]                            # adds r4,#1; b yloop
+    done = len(code)
+    code += [0xB004, 0xBCF0, 0xBC01, 0x4700]          # add sp,#16; pop {r4-r7}; pop {r0}; bx r0
+    conv = len(code)
+    code += [0x2800, 0xD400 | 14, 0x4B00, 0x181B, 0x7818, 0x08C0, 0x02C0,   # bmi tagged; table 1 -> top 5 bits
+             0x2280, 0x0092, 0x189B, 0x7819, 0x0889, 0x0149, 0x4308,        # table 2 -> middle 6
+             0x5C99, 0x08C9, 0x4308, 0x4770,                                # table 3 -> low 5; bx lr
+             0x43C0, 0x4770]                                                # tagged: mvns r0,r0; bx lr
+    code[conv + 1] = 0xD400 | (conv + 18 - (conv + 1) - 2)
+    cond = lambda at, to: 0xD800 | (to - at - 2) & 0xFF
+    code[4], code[8], code[10] = cond(4, done), cond(8, nexty), cond(10, nexty)
+    code[nexty - 1] = 0xE000 | (6 - (nexty - 1) - 2) & 0x7FF
+    code[nexty + 1] = 0xE000 | (2 - (nexty + 1) - 2) & 0x7FF
+    code[conv_call:conv_call + 2] = bl(paint + 2 * conv_call, paint + 2 * conv)
+    # the composer's "already a colour" case: put it in the low part, zero the other two, store
+    keep = len(code)
+    code += [0x43C0, 0x8020, 0x2000, 0x8028, 0x8030, None]
+    at = paint + 2 * (keep + 5)
+    code[keep + 5] = 0xE000 | ((store - at - 4) >> 1) & 0x7FF
+    if (paint + 2 * len(code) - lo + dst) % 4:
+        code.append(0x46C0)
+    table = paint + 2 * len(code)
+    pc = lambda i, to: (to - (((paint + 2 * i - lo + dst + 4) & ~3) - dst + lo)) >> 2
+    code[conv_call + 2] |= pc(conv_call + 2, end)
+    code[conv + 2] |= pc(conv + 2, table)
+    out = struct.pack("<%dH" % len(code), *code) + struct.pack("<I", first)
+    assert paint + len(out) <= end
+    rom[paint:paint + len(out)] = out
+    to = paint + 2 * keep
+    d = (to - c - 2 - 4) >> 1
+    assert -128 <= d < 0
+    new = [0x2800, 0xD400 | d & 0xFF, 0xAB08, 0x8018,
+           0x4652, 0x1812, imm, 0x8032, 0x464A, 0x1812, imm, 0x802A, 0x4A00, 0x1812, imm, 0x8022, 0x0003]
+    new[12] |= (third - (((c + 24 - lo + dst + 4) & ~3) - dst + lo)) >> 2
+    struct.pack_into("<17H", rom, c, *new)
+    return 1
+
+
+# The trampoline game's thought bubble (72x50, 4 bpp, 9 colours; in that game's own data, not covered by
+# the picture scan; all six versions): the katakana for POSE at the bottom -> POSE in the same colours.
+POSE_HEAD, POSE_MD5 = bytes.fromhex("4832090001ff07e0ffff6000"), "cf274728d9c75793f7cc75e457ec8a06"
+POSE_ART = ("########. .#######. .######## #########", "######### ######### ######### #########",
+            "######### ######### ######### #########", "###...### ###...### ###...... ###......",
+            "###...### ###...### ###...... ###......", "######### ###...### ########. ########.",
+            "######### ###...### ######### ########.", "########. ###...### .######## ########.",
+            "###...... ###...### ......### ###......", "###...... ###...### ......### ###......",
+            "###...... ######### ######### #########", "###...... ######### ######### #########",
+            "###...... .#######. ########. #########")
+
+
+def apply_pose(rom, orig):
+    import hashlib
+    a = orig.find(POSE_HEAD, 0x100000, 0x1F0000)
+    if a < 0 or hashlib.md5(orig[a:a + 24 + 1800]).hexdigest() != POSE_MD5:
+        return 0
+    ink = {}
+    for y, row in enumerate(POSE_ART):
+        for k, part in enumerate(row.split(" ")):
+            for x, c in enumerate(part):
+                if c == "#":
+                    ink[14 + 12 * k + x, 28 + y] = (8, 8, 8, 5, 5, 5, 7, 7, 7, 6, 6, 6, 6)[y]
+    near = lambda x, y, r: any((x + i, y + j) in ink for i in range(-r, r + 1) for j in range(-r, r + 1) if abs(i) + abs(j) < 2 * r or r == 1)
+    for y in range(25, 45):
+        for x in range(8, 66):
+            v = ink.get((x, y)) or (4 if near(x, y, 2) and not near(x, y, 1) else 1)
+            i = a + 24 + y * 36 + x // 2
+            rom[i] = (rom[i] & 0xF0 | v) if x % 2 == 0 else (rom[i] & 0x0F | v << 4)
+    return 1
+
+
+# "Got a pal item!" is two strings, a line each; the second ("Got it!") is also used on its own by two
+# other screens. English needs the words the other way round: YOU GOT A / PAL ITEM, so on this screen
+# (the second string's pointer right after the first one's) line 2 gets a string of its own.
+ITEM_KEYS = ("a83af2156c8f1931", "fe0810545b4bac37")
+
+
+def apply_item_message(rom, orig, refs_of, free, p):
+    at = {jp_key(t): a for a, t, c in strings(orig, 0x100000, 0x1E0000) if jp_key(t) in ITEM_KEYS}
+    if len(at) < 2:
+        return free, 0
+    second = [w for w, k in refs_of.get(at[ITEM_KEYS[1]], []) if not k
+              and any(0 < w - v <= 8 for v, j in refs_of.get(at[ITEM_KEYS[0]], []))]
+    e = B.encode("PAL ITEM")
+    if free + len(e) > p["free"][1]:
+        sys.exit("out of free space")
+    rom[free:free + len(e)] = e
+    for w in second:
+        struct.pack_into("<I", rom, w, 0x20000000 + free)
+    return (free + len(e) + 3) & ~3, len(second)
 
 
 # Sanrio's PAL QUIZ: the question bubble (120x37, 4 bpp, 4 colours; in the quiz code's own data, which
