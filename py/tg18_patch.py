@@ -175,6 +175,20 @@ def string_list(rom, refs):
     return out
 
 
+def apply_item_sums(rom, orig):
+    """Every item record (TAMAGO header, length at +0x4A, 0x81 at +0x4E) ends with the 16-bit sum of
+    its bytes; the English name and pictures change that sum. Writes the right ones -> how many."""
+    n = 0
+    for m in re.finditer(b"TAMAGO\0", orig):
+        a = m.start()
+        end = a + struct.unpack_from(">H", orig, a + 0x4A)[0] - 2
+        if orig[a + 0x4E] == 0x81 and struct.unpack_from(">H", orig, end)[0] == sum(orig[a:end]) & 0xFFFF:
+            struct.pack_into(">H", rom, end, sum(rom[a:end]) & 0xFFFF)
+            n += 1
+    return n
+
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):  # not in the browser (Pyodide)
         sys.stdout.reconfigure(encoding="utf-8")
@@ -312,13 +326,15 @@ def main():
     # holes we wrote into must not be stale: fine, they're only reached via the new pointers
 
     # images
-    free, fallback = apply_images(rom, orig, en, free, p)
-    rec_path = os.path.join(TR, "sanrio_image_recipes.json")
     import image_recipes as IR
     fonts = {"big": IR.Font(lb, db, pb, 10, 14, 10, B.PUNCT_CELLS), "small": IR.Font(ls, ds, ps, 8, 9, 9, B.PUNCT_CELLS)}
+    EN_FONTS.update(fonts)
+    free, fallback = apply_images(rom, orig, en, free, p)
+    rec_path = os.path.join(TR, "sanrio_image_recipes.json")
     apply_quiz_tag(rom, orig)
     apply_pose(rom, orig)
-    print("text painted in colour: %s" % ("yes" if apply_text_colours(rom, orig) else "no (code not found)"))
+    free, n = apply_hidden_text(rom, orig, free, p)
+    print("no half-drawn text: %s" % ("yes" if n else "no (code not found)"))
     n = IR.apply_by_md5(rom, orig, rec_path, fonts, en is not None, force=fallback)
     print("image recipes: %d applied" % n)
     rows = apply_picker(rom, orig)
@@ -334,6 +350,7 @@ def main():
         print("gameplay tweaks: %d applied" % n)
     if os.environ.get("TG18_KEEP_PREFILL") != "1":  # test only: =1 leaves the Japanese name suggestion in
         print("baby name starts empty: %s" % ("yes" if apply_name_prefill(rom, orig) else "code NOT FOUND"))
+    print("item sums: %d" % apply_item_sums(rom, orig))
     open(out_path, "wb").write(rom)
     if os.environ.get("TEXTMAP"):  # research: where each translated string ended up
         with open(os.environ["TEXTMAP"], "w", encoding="utf-8") as f:
@@ -343,103 +360,151 @@ def main():
     print("free space used: %d of %d bytes" % (free - p["free"][0], p["free"][1] - p["free"][0]))
 
 
-# Text used to be painted into the screen buffer as palette numbers, turned into colours in the same
-# place by the pass that composes the screen right after. A toy that shows the buffer in between (the
-# Meets game running on a Paradise) flashes dark blue bars over every speech bubble. Now the text
-# painter writes the real colours and the composer keeps them as they are. All in the space of the old
-# code (copied to SRAM at start), found by pattern: the same routines in all six versions.
+# The game paints text into the screen buffer first, as palette numbers, and turns them into colours
+# when it draws the whole picture over it a moment later. A toy that shows the buffer in between (the
+# Meets game running on a Paradise) flashed dark blue bars over every speech bubble, the next item's
+# name over the item still on screen, and a lone name label on a black screen when it woke up. Now the
+# painter hides the text in the lowest colour bits of the picture that is still showing (4 bits a pixel
+# = a number in a small list of this picture's text colours), and the pass that draws the picture takes
+# it out again. The code goes in the space of the old painter (copied to SRAM at start) and the free
+# flash, found by pattern: the same routines in all six versions.
 TEXT_PAINT = bytes.fromhex("f0b55f4656464d464446f0b485b082468b4602929846")
 
 
-def apply_text_colours(rom, orig):
-    src, dst, ln = struct.unpack_from("<3I", orig, 0x36C)
-    lo = (src & 0xFFFFFF)
+INK_LIST = 0xF8008FEC  # u16 count, 16 x u16 colour: unused gap between the two copied segments (all six)
+
+
+def thumb(code, base):
+    """Tiny Thumb assembler: ints are halfwords, strings labels, tuples ('b' | 'beq' ..., label),
+    ('bl', label or address), ('ldr', register, value). Literals go at the end."""
+    conds = {"beq": 0, "bhs": 2, "blo": 3, "bmi": 4, "bhi": 8, "bls": 9}
+    size = lambda c: 0 if isinstance(c, str) else 4 if isinstance(c, tuple) and c[0] == "bl" else 2
+    at, pos = {}, base
+    for c in code:
+        if isinstance(c, str):
+            at[c] = pos
+        pos += size(c)
+    pool = (pos + 3) & ~3
+    values = sorted({c[2] for c in code if isinstance(c, tuple) and c[0] == "ldr"})
+    out, pos = b"", base
+    for c in code:
+        if isinstance(c, str):
+            continue
+        if isinstance(c, int):
+            h = [c]
+        elif c[0] == "ldr":
+            h = [0x4800 | c[1] << 8 | (pool + 4 * values.index(c[2]) - ((pos + 4) & ~3)) >> 2]
+        else:
+            d = at.get(c[1], c[1]) - pos - 4
+            if c[0] == "bl":
+                h = [0xF000 | (d >> 12) & 0x7FF, 0xF800 | (d >> 1) & 0x7FF]
+            elif c[0] == "b":
+                assert -2048 <= d < 2048
+                h = [0xE000 | (d >> 1) & 0x7FF]
+            else:
+                assert -256 <= d < 256
+                h = [0xD000 | conds[c[0]] << 8 | (d >> 1) & 0xFF]
+        out += struct.pack("<%dH" % len(h), *h)
+        pos += 2 * len(h)
+    return out + b"\xC0\x46" * ((pool - pos) // 2) + struct.pack("<%dI" % len(values), *values), at
+
+
+def apply_hidden_text(rom, orig, free, p):
+    src, dst, ln, src2, dst2 = struct.unpack_from("<5I", orig, 0x36C)
+    lo = src & 0xFFFFFF
     hi = lo + ln
     H = lambda o: struct.unpack_from("<H", orig, o)[0]
     W = lambda o: struct.unpack_from("<I", orig, o)[0]
-    litat = lambda o: ((o - lo + dst + 4) & ~3) + (H(o) & 0xFF) * 4 - dst + lo  # 'ldr rX,[pc,#n]' -> its word
+    ram = lambda o: o - lo + dst                       # flash offset -> SRAM address
+    litat = lambda o: ((ram(o) + 4) & ~3) + (H(o) & 0xFF) * 4 - dst + lo  # 'ldr rX,[pc,#n]' -> its word
 
     def bl_to(o):
         a, b = H(o), H(o + 2)
+        if a >> 11 != 0x1E or b >> 11 != 0x1F:
+            return -1
         d = ((a & 0x7FF) << 12) | ((b & 0x7FF) << 1)
         return o + 4 + d - ((d & 0x400000) << 1)
 
-    def bl(o, to):
-        d = to - o - 4
-        return [0xF000 | (d >> 12) & 0x7FF, 0xF800 | (d >> 1) & 0x7FF]
-
     paint = orig.find(TEXT_PAINT, lo, hi)
-    if paint < 0 or orig.find(TEXT_PAINT, paint + 1, hi) >= 0:
-        return 0
+    if paint < 0 or orig.find(TEXT_PAINT, paint + 1, hi) >= 0 or not dst + ln <= INK_LIST <= dst2 - 34:
+        return free, 0
     fetch = bl_to(paint + 0x50)  # the pixel fetch: (x, y) -> palette number
     end = paint + 0x96           # the painter's own literal (the screen buffer's pointer) follows
     # in the fetch: text pixels are read back from the buffer
     back = orig.find(bytes.fromhex("1b04"), fetch, paint)
-    while back >= 0 and not (H(back + 2) >> 8 == 0x4A and H(back + 4) == 0x6812 and H(back + 6) == 0x0BDB and H(back + 8) == 0x5A98):
+    while back >= 0 and not (H(back + 2) >> 8 == 0x4A and H(back + 4) == 0x6812 and H(back + 6) == 0x0BDB
+                             and H(back + 8) == 0x5A98 and H(back + 10) >> 11 == 0x1C):
         back = orig.find(bytes.fromhex("1b04"), back + 2, paint)
-    # the composer: 'bl fetch' followed by the three palette look-ups
+    # the composer: 'bl fetch' followed by the three palette look-ups; its start; its only call
     comp = next((o for o in range(end, min(end + 0x200, hi), 2)
-                 if H(o) >> 11 == 0x1E and H(o + 2) >> 11 == 0x1F and bl_to(o) == fetch and H(o + 4) == 0xAB08 and H(o + 6) == 0x8018), -1)
+                 if bl_to(o) == fetch and H(o + 4) == 0xAB08 and H(o + 6) == 0x8018), -1)
     if back < 0 or comp < 0 or W(litat(back + 2)) != W(end):
-        return 0
+        return free, 0
+    start = next((o for o in range(comp, end, -2) if H(o) == 0xB5F0), -1)
+    calls = [o for o in range(lo, hi, 2) if bl_to(o) == start]
+    bx_r3 = next((o for o in range(paint - 0x800, end + 0x800, 2) if H(o) == 0x4718), -1)
     c = comp + 4
     imm = H(c + 8)                                    # ldrb r2,[r2,#8] (or #4)
     store = next((o for o in range(comp - 0x60, comp, 2)  # ldr r3,=buffer; ldr r0,[r3]; movs r1,#0x16
                   if H(o) >> 8 == 0x4B and H(o + 2) == 0x6818 and H(o + 4) == 0x2116), -1)
     third = litat(c + 0x16)
     first = W(third) - 0x400 + (imm >> 6 & 31)        # the first of the three palette tables (0x200 apart)
-    if store < 0 or imm & 0xF83F != 0x7812 or H(c + 0x12) != 0x802A or H(c + 0x22) >> 8 != 0x4A:
-        return 0
-    # fetch: give a text pixel back as ~colour (negative = "already a colour")
-    struct.pack_into("<H", rom, back, 0x005B)         # lsls r3,r3,#1
-    struct.pack_into("<2H", rom, back + 6, 0x5A98, 0x43C0)  # ldrh r0,[r3,r2]; mvns r0,r0
-    # painter(r0 = y0, r1 = y1, r2 = x0, r3 = x1), clipped at the right screen edge
-    code = [0xB5FF, 0x0004,                           # push {r0-r7,lr}; movs r4,r0
-            0x9801, 0x4284, None,                     # ldr r0,[sp,#4]; cmp r4,r0; bhi done
-            0x9D02,                                   # ldr r5,[sp,#8]
-            0x9803, 0x4285, None, 0x2D7F, None,       # ldr r0,[sp,#12]; cmp r5,r0; bhi next; cmp r5,#127; bhi next
-            0x0028, 0x0021]                           # movs r0,r5; movs r1,r4
-    code += bl(paint + 2 * len(code), fetch)
-    conv_call = len(code)
-    code += [0, 0, 0x4900 | 0, 0x6809, 0x01E2, 0x1952, 0x0052, 0x5288,  # bl conv; buffer; strh r0,[r2 + r1]
-             0x3501, None]                            # adds r5,#1; b xloop
-    nexty = len(code)
-    code += [0x3401, None]                            # adds r4,#1; b yloop
-    done = len(code)
-    code += [0xB004, 0xBCF0, 0xBC01, 0x4700]          # add sp,#16; pop {r4-r7}; pop {r0}; bx r0
-    conv = len(code)
-    code += [0x2800, 0xD400 | 14, 0x4B00, 0x181B, 0x7818, 0x08C0, 0x02C0,   # bmi tagged; table 1 -> top 5 bits
-             0x2280, 0x0092, 0x189B, 0x7819, 0x0889, 0x0149, 0x4308,        # table 2 -> middle 6
-             0x5C99, 0x08C9, 0x4308, 0x4770,                                # table 3 -> low 5; bx lr
-             0x43C0, 0x4770]                                                # tagged: mvns r0,r0; bx lr
-    code[conv + 1] = 0xD400 | (conv + 18 - (conv + 1) - 2)
-    cond = lambda at, to: 0xD800 | (to - at - 2) & 0xFF
-    code[4], code[8], code[10] = cond(4, done), cond(8, nexty), cond(10, nexty)
-    code[nexty - 1] = 0xE000 | (6 - (nexty - 1) - 2) & 0x7FF
-    code[nexty + 1] = 0xE000 | (2 - (nexty + 1) - 2) & 0x7FF
-    code[conv_call:conv_call + 2] = bl(paint + 2 * conv_call, paint + 2 * conv)
-    # the composer's "already a colour" case: put it in the low part, zero the other two, store
-    keep = len(code)
-    code += [0x43C0, 0x8020, 0x2000, 0x8028, 0x8030, None]
-    at = paint + 2 * (keep + 5)
-    code[keep + 5] = 0xE000 | ((store - at - 4) >> 1) & 0x7FF
-    if (paint + 2 * len(code) - lo + dst) % 4:
-        code.append(0x46C0)
-    table = paint + 2 * len(code)
-    pc = lambda i, to: (to - (((paint + 2 * i - lo + dst + 4) & ~3) - dst + lo)) >> 2
-    code[conv_call + 2] |= pc(conv_call + 2, end)
-    code[conv + 2] |= pc(conv + 2, table)
-    out = struct.pack("<%dH" % len(code), *code) + struct.pack("<I", first)
-    assert paint + len(out) <= end
-    rom[paint:paint + len(out)] = out
-    to = paint + 2 * keep
-    d = (to - c - 2 - 4) >> 1
+    if (store < 0 or start < 0 or len(calls) != 1 or bx_r3 < 0 or imm & 0xF83F != 0x7812
+            or H(c + 0x12) != 0x802A or H(c + 0x22) >> 8 != 0x4A):
+        return free, 0
+
+    # free flash: hide(r0 = palette number, or ~colour) at x = r5, y = r4; uses r0-r3, r6
+    hide, _ = thumb([
+        0x2800, ("bmi", "tagged"),
+        ("ldr", 3, first), 0x181B, 0x7818, 0x08C0, 0x02C0,   # table 1 -> top 5 bits
+        0x2280, 0x0092, 0x189B, 0x7819, 0x0889, 0x0149, 0x4308,  # table 2 -> middle 6
+        0x5C99, 0x08C9, 0x4308, ("b", "have"),               # table 3 -> low 5
+        "tagged", 0x43C0, 0x0400, 0x0C00,                    # mvns r0,r0; as 16 bits
+        "have", ("ldr", 3, INK_LIST), 0x8819, 0x2200,        # r1 = count, r2 = 0
+        "find", 0x428A, ("bhs", "new"), 0x0056, 0x18F6, 0x8876, 0x4286, ("beq", "got"), 0x3201, ("b", "find"),
+        "new", 0x2A10, ("blo", "add"), 0x220F, ("b", "got"),
+        "add", 0x0056, 0x18F6, 0x8070, 0x1C51, 0x8019,       # list[r2] = r0; count = r2 + 1
+        "got", 0x2001, 0x4010, 0x2106, 0x4011, 0x0109, 0x4308,  # bit 0 -> blue 0, bits 1-2 -> green 0-1
+        0x2108, 0x400A, 0x0212, 0x4310,                      # bit 3 -> red 0
+        ("ldr", 1, W(end)), 0x6809, 0x01E2, 0x1952, 0x0052, 0x1851,  # r1 = the pixel
+        0x880B, ("ldr", 2, 0x861), 0x4393, 0x4303, 0x800B, 0x4770], 0x20000000 + free)
+    # SRAM: painter(r0 = y0, r1 = y1, r2 = x0, r3 = x1), clipped at the screen edges
+    code, at = thumb([
+        0xB5FF, 0x0004,                                      # push {r0-r7,lr}; movs r4,r0
+        "yloop", 0x9801, 0x4284, ("bhi", "done"), 0x9D02,
+        0x2D7F, ("bls", "xloop"), 0x2500,                    # starts left of the screen: from x = 0
+        "xloop", 0x9803, 0x4285, ("bhi", "nexty"), 0x2D7F, ("bhi", "nexty"),
+        0x0028, 0x0021, ("bl", ram(fetch)), ("ldr", 3, 0x20000000 + free + 1), ("bl", ram(bx_r3)), 0x3501, ("b", "xloop"),
+        "nexty", 0x3401, ("b", "yloop"),
+        "done", 0xB004, 0xBCF0, 0xBC01, 0x4700,              # add sp,#16; pop {r4-r7}; pop {r0}; bx r0
+        # the fetch's read-back: r2 = buffer, r3 = pixel number << 16 -> r0 = ~colour ("already a colour")
+        "back", 0x0BDB, 0x5AD3, 0x07D8, 0x0FC0, 0x0659, 0x0F89, 0x0049, 0x4308, 0x0ADB, 0x07DB, 0x0F1B, 0x4318,
+        ("ldr", 2, INK_LIST), 0x0040, 0x1880, 0x8840, 0x43C0, 0x4770,
+        # draw the picture, then empty the list
+        "draw", 0xB510, ("bl", ram(start)), ("ldr", 0, INK_LIST), 0x2100, 0x8001, 0xBC10, 0xBC01, 0x4700,
+        # the composer's "already a colour" case: put it in the low part, zero the other two, store
+        "keep", 0x43C0, 0x8020, 0x2000, 0x8028, 0x8030, ("b", ram(store))], ram(paint))
+    assert paint + len(code) <= end, len(code)
+    if free + len(hide) > p["free"][1]:
+        sys.exit("out of free space")
+    rom[free:free + len(hide)] = hide
+    rom[paint:paint + len(code)] = code
+
+    def bl(o, to):
+        d = to - ram(o) - 4
+        struct.pack_into("<2H", rom, o, 0xF000 | (d >> 12) & 0x7FF, 0xF800 | (d >> 1) & 0x7FF)
+
+    exit_to = back + 10 + 4 + ((H(back + 10) & 0x3FF) - (H(back + 10) & 0x400)) * 2
+    bl(back + 6, at["back"])
+    struct.pack_into("<H", rom, back + 10, 0xE000 | ((exit_to - back - 14) >> 1) & 0x7FF)
+    bl(calls[0], at["draw"])
+    d = (at["keep"] - ram(c) - 2 - 4) >> 1
     assert -128 <= d < 0
     new = [0x2800, 0xD400 | d & 0xFF, 0xAB08, 0x8018,
            0x4652, 0x1812, imm, 0x8032, 0x464A, 0x1812, imm, 0x802A, 0x4A00, 0x1812, imm, 0x8022, 0x0003]
-    new[12] |= (third - (((c + 24 - lo + dst + 4) & ~3) - dst + lo)) >> 2
+    new[12] |= (third - (((ram(c) + 24 + 4) & ~3) - dst + lo)) >> 2
     struct.pack_into("<17H", rom, c, *new)
-    return 1
+    return (free + len(hide) + 3) & ~3, 1
 
 
 # The trampoline game's thought bubble (72x50, 4 bpp, 9 colours; in that game's own data, not covered by
@@ -841,14 +906,27 @@ EN_IMAGE_EDITS = {
     # 4 px early (px_shift), the ops use the picture as shown.
     "2c7a6a118b4eddeb2b5c1d5adf122e9c": [{"px_shift": 4}, {"clear": [50, 0, 10, 14], "index": 0},
                                          {"clear": [50, 1, 8, 2], "index": 1}, {"clear": [53, 1, 2, 12], "index": 1}],
+    # status page: the game puts the age where the Japanese has its one-letter 'years old'; the official
+    # Y/O is three letters wide and ran into the number -> a small YR, as in our own version
+    "f35ad9bb23b15b7b315e3f0371b9362d": [{"clear": [90, 80, 29, 15], "index": 1},
+                                         {"text": "YR", "box": [102, 82, 16, 10], "index": 5, "font": "small", "align": "left"}],
+    # the same on the LINEAGE card: a 24 px Y/O centred on the 8 px Japanese sign ran into the number
+    "069c7c7fcd1f2b5d0c3f7b66411cc6b4": [{"px_shift": 4}, {"ink": [1, 0]}, {"clear": [0, 0, 24, 8], "index": 0},
+                                         {"text": "YR", "box": [8, 0, 16, 8], "index": 1, "font": "small", "align": "left"}],
 }
+
+
+EN_FONTS = {}  # the fonts for the text in those edits (set by main)
 
 
 def edit_en_image(rom, emd, at):
     ops = EN_IMAGE_EDITS.get(emd)
     if ops:
         import image_recipes as IR
-        IR.apply_one(rom, bytes(rom), "en", {"ops": ops}, TR, fonts={"small": None}, off=at)
+        IR.apply_one(rom, bytes(rom), "en", {"ops": ops}, TR, fonts=EN_FONTS, off=at)
+        for op in ops:
+            if "ink" in op:  # (index, colour): the shifted drawing shows the palette's last bytes as dots
+                struct.pack_into(">H", rom, at + 8 + 2 * op["ink"][0], op["ink"][1])
 
 
 def write_tpatch(old, new, path, p):
