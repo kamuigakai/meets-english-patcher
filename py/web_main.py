@@ -67,6 +67,36 @@ def open_meets_rom():
     return "ready. Use it in Open Meets only."
 
 
+def check_save():
+    """Look for damaged items in /work/check.flash: (message, [(id, line, ticked)])."""
+    import save_check
+    with open("/work/check.flash", "rb") as f:
+        b = f.read()
+    try:
+        found, seen = save_check.check(b)
+    except save_check.SaveError as e:
+        return str(e), []
+    if not found:
+        return ("Nothing damaged: the room and all %d items look fine." % seen if b[save_check.SAVE + save_check.ROOM_CHOICE] == 0
+                else "Nothing damaged: all %d items look fine." % seen), []
+    rows = []
+    for f in found:
+        what = "The room" if f["kind"] == "room" else "The %s your pet is wearing" % f["kind"] if f["worn"] else "A %s" % f["kind"]
+        how = ("repair it from the game's own copy" if f["mend"] == "copy" else
+               "go back to the normal room" if f["kind"] == "room" else "take it out")
+        rows.append((f["id"], "%s%s: %s. Fix: %s." % (what, " (%s)" % f["name"] if f["name"] else "", f["problem"], how), f["sure"]))
+    return "%d of %d may be damaged. Your pet itself is not touched." % (len(found), seen), rows
+
+
+def mend_save(ids):
+    """Mend the chosen ones: /work/check.flash -> /work/mended.flash."""
+    import save_check
+    with open("/work/check.flash", "rb") as f:
+        b = f.read()
+    with open("/work/mended.flash", "wb") as f:
+        f.write(save_check.mend(b, list(ids)))
+
+
 def update(have_en):
     """Update a patched ROM or save: patch again (/work/out.bin), then rebuild /work/old.flash
     for it into /work/new.flash (save_update.py)."""

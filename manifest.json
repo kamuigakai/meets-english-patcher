@@ -5,6 +5,7 @@
  "py/backup_font.py",
  "py/tg18_text.py",
  "py/save_update.py",
+ "py/save_check.py",
  "py/omlang.py",
  "py/open_meets.py",
  "py/web_main.py",

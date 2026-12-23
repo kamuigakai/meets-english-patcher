@@ -55,6 +55,14 @@ A save from a different ROM is refused. Works with tg18-emu-win (the
 nijiiro-egg Meets/On emulator for Windows) and the Eggtomo app (coming later);
 other emulators may store saves differently and aren't supported.
 
+## Checking a save for damage
+The page's **Check my save** card looks through the 8 MB file a pet lives in (a save
+exported from Paramix Studio's T18Emu, a ROM with a pet in it, or `game.flash`) for a
+damaged room, accessory, food or item. Such an item can turn the screen green, blue or
+black, or draw a block over the pet's head. Items the game itself has are repaired from
+its own copy; downloads and gifts are taken out. Only the items you tick are changed,
+and you get a new file. Tested in an emulator only.
+
 ## Coming later
 - A **Meets combo patcher**: all of your own Meets dumps into one ROM, with every
   version's characters, items and minigames together.

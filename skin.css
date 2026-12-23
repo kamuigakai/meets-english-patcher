@@ -68,17 +68,17 @@ code { font-size: .9em; background: var(--lilac-l); padding: 0 4px; border-radiu
 .slot.ok { background: #fff7d1; }
 .slot.ok .num { background: var(--star); }
 
-#go, #ugo { font: 400 1.15rem/1.2 var(--display); color: var(--ink); background: var(--star); border: 4px solid var(--ink);
+#go, #ugo, #cgo, #cout > button { font: 400 1.15rem/1.2 var(--display); color: var(--ink); background: var(--star); border: 4px solid var(--ink);
             border-radius: 0; box-shadow: 0 0 0 4px #fff, 0 7px 0 4px var(--ink); transition: transform .12s, box-shadow .12s; }
-#go:hover:not(:disabled), #ugo:hover:not(:disabled) { transform: translateY(-2px); }
-#go:active:not(:disabled), #ugo:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 4px #fff, 0 2px 0 4px var(--ink); }
-#go:disabled, #ugo:disabled { background: #e2dcf0; color: var(--dim); }
+#go:hover:not(:disabled), #ugo:hover:not(:disabled), #cgo:hover:not(:disabled), #cout > button:hover { transform: translateY(-2px); }
+#go:active:not(:disabled), #ugo:active:not(:disabled), #cgo:active:not(:disabled), #cout > button:active { transform: translateY(5px); box-shadow: 0 0 0 4px #fff, 0 2px 0 4px var(--ink); }
+#go:disabled, #ugo:disabled, #cgo:disabled { background: #e2dcf0; color: var(--dim); }
 
 a.dl, button.dl { background: #fff7d1; border: 3px solid var(--ink); border-radius: 0; color: var(--ink); font-weight: 800; }
 button.dl { font-family: inherit; font-size: inherit; line-height: inherit; text-align: inherit; cursor: pointer; }
 button.dl:disabled { cursor: default; opacity: .6; }
 a.dl small, button.dl small { display: block; font-weight: 400; }
-#ulog { font: 400 1.25rem/1.3 var(--pixel); background: #fff9ec; border: 4px solid var(--ink); border-radius: 0; }
+#ulog, #clog { font: 400 1.25rem/1.3 var(--pixel); background: #fff9ec; border: 4px solid var(--ink); border-radius: 0; }
 .then { background: var(--lilac-l); border-radius: 0; }
 .warnbox > .body { background: #fff7d1ee; }
 .report-btn { font: 400 1rem/1.3 var(--display); color: var(--ink); background: var(--pink-l); border: 3px solid var(--ink); border-radius: 0; }

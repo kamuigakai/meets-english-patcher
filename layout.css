@@ -55,7 +55,7 @@ img { max-width: 100%; }
 .hero > .body { padding: 30px 24px 20px; }
 .screen { display: flex; align-items: center; gap: 16px; padding: 10px 14px; margin-bottom: 14px; }
 #pet { width: 134px; height: 132px; flex: none; image-rendering: pixelated; order: 2; }   /* EggHime (mascot pixel sprite) at 2x, on the right of the screen */
-#log, #ulog { flex: 1; min-width: 0; white-space: pre-wrap; min-height: 3.6em; }
+#log, #ulog, #clog { flex: 1; min-width: 0; white-space: pre-wrap; min-height: 3.6em; }
 .steps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
 .slot { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 14px; cursor: pointer; }
 .slot > span:nth-child(2) { min-width: 0; }
@@ -63,11 +63,14 @@ img { max-width: 100%; }
 .slot b, .slot small, .slot .file { display: block; }
 .slot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
 .buttons { display: flex; justify-content: center; margin-top: 16px; }
-#go, #ugo { min-width: 220px; max-width: 100%; padding: 12px 30px; cursor: pointer; }
-#go:disabled, #ugo:disabled { cursor: default; }
-#out, #uout { display: grid; gap: 10px; margin-top: 14px; }
+#go, #ugo, #cgo, #cout > button { min-width: 220px; max-width: 100%; padding: 12px 30px; cursor: pointer; }
+#go:disabled, #ugo:disabled, #cgo:disabled { cursor: default; }
+#out, #uout, #cout, #cout > div { display: grid; gap: 10px; margin-top: 14px; }
+#cout > button { justify-self: center; }
+#cout .found { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+#cout .found input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; }
 a.dl, button.dl { display: block; padding: 8px 14px; text-decoration: none; }
-#ulog { display: block; margin-top: 16px; padding: 10px 14px; }
+#ulog, #clog { display: block; margin-top: 16px; padding: 10px 14px; }
 .then { margin-top: 14px; padding: 10px 14px; }
 
 details { margin: .4em 0; }

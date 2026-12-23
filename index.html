@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="patcher-version" content="2026-12-01">
+<meta name="patcher-version" content="2026-12-23">
 <meta name="repo" content="https://github.com/kamuigakai/meets-english-patcher">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meets English Patcher (unofficial fan translation)</title>
@@ -16,8 +16,8 @@
 <!-- fonts: Google Fonts for the prototype; self-host before publishing -->
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="layout.css?v=29">
-<link rel="stylesheet" href="skin.css?v=29">
+<link rel="stylesheet" href="layout.css?v=30">
+<link rel="stylesheet" href="skin.css?v=30">
 </head>
 <body data-state="idle" data-site="meets-english">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -39,6 +39,7 @@
   <nav class="icons" aria-label="On this page">
     <a href="#patch"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-egg"/></svg>Patch my ROM</a>
     <a href="#update"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-heart"/></svg>Keep my pet</a>
+    <a href="#check"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-check"/></svg>Check my save</a>
     <a href="#whatsnew"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-star"/></svg>What's new</a>
     <a href="#good"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-cloud"/></svg>Good to know</a>
     <a href="#reportbox"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-bubble"/></svg>Report a glitch</a>
@@ -119,6 +120,27 @@
       </div>
     </section>
 
+    <section class="box pink" id="check" aria-labelledby="chk-t">
+      <h2 class="tab" id="chk-t">Check my save</h2>
+      <div class="body">
+        <p>Is the screen all green, all blue, black or scrambled when your pet wakes up, or is there a block over its head?
+          A damaged room, hat or other item in the save can do that. This looks for damaged ones and fixes them. <b>Your pet is kept.</b></p>
+        <div class="steps">
+          <label class="slot" id="slot-cflash" title="The 8 MB file your pet lives in: a save exported from the emulator, your patched ROM, or game.flash">
+            <span class="num">1</span>
+            <span><b>Your save</b><small>8 MB: a save exported from Paramix Studio (T18Emu), a ROM with your pet in it, or <code>game.flash</code></small><span class="file" id="cflash-name">tap to choose…</span></span>
+            <input type="file" id="cflash">
+          </label>
+        </div>
+        <div class="buttons"><button id="cgo" disabled title="Look for damaged items (runs in this tab, changes nothing yet)">Loading…</button></div>
+        <div id="clog" role="status" title="What the checker found">Pick your save, then press Check my save.</div>
+        <div id="cout"></div>
+        <p><small>Close the emulator, or export the save, first. Put the fixed file back the same way you got it, and keep the old one.
+          For tg18-emu-win, also delete <code>autosave.t18s</code> after backing up the save folder.
+          Playing on the Japanese version? This works there too. Downloaded games and places are not checked.</small></p>
+      </div>
+    </section>
+
     </div>
 
     <aside class="side">
@@ -126,6 +148,17 @@
         <h2 class="tab" id="new-t">What's new</h2>
         <div class="body">
           <details open>
+            <summary>2026-12-23</summary>
+            <ul>
+              <li>New: <a href="#check">Check my save</a> finds damaged rooms, hats and items that can turn the screen green, blue or black, and fixes them. Your pet is kept.</li>
+              <li>Fixed: shop items showing the name of the item before or after them.</li>
+              <li>Fixed: the age ran into "Y/O" (it now says YR), and long names were cut off in the family photo title.</li>
+              <li>Fixed: two playdate lines, and where a pet holds the basket in Sweets and Pastel.</li>
+              <li>Emulators that speed up the original game's drawing should now do so for the patched game too.</li>
+              <li>Already patched? Use <a href="#update">Keep my pet</a> to update.</li>
+            </ul>
+          </details>
+          <details>
             <summary>2026-12-14, third update</summary>
             <ul>
               <li>New: an English ROM that the Open Meets app accepts, so names can be typed in English there too. Patch, then press "Make the Open Meets ROM" (see <a href="#good">Good to know</a>).</li>
@@ -228,14 +261,15 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-egg" viewBox="0 0 40 40"><path d="M20 3C11 3 5 15 5 24a15 15 0 0 0 30 0C35 15 29 3 20 3Z" fill="#FFE45C" stroke="#fff" stroke-width="3"/><path d="M13 22l4 4 10-10" fill="none" stroke="#20123F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-heart" viewBox="0 0 40 40"><path d="M20 35C8 26 3 19 5 12c2-6 10-8 15-1 5-7 13-5 15 1 2 7-3 14-15 23Z" fill="#FF5FA8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 40 40"><path d="M24 24l11 11" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M24 24l11 11" stroke="#FF5FA8" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="17" r="12" fill="#8FDDFF" stroke="#fff" stroke-width="3"/><path d="M11 17l4 4 8-8" fill="none" stroke="#20123F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-star" viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#B9A4F0" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 40 40"><path d="M10 31c-6 0-7-8-1-9 0-7 8-9 11-4 2-7 13-7 13 1 6-1 8 8 2 12Z" fill="#fff" stroke="#B9A4F0" stroke-width="3" stroke-linejoin="round"/></symbol>
   <symbol id="i-bubble" viewBox="0 0 40 40"><path d="M6 8h28v19H17l-7 7v-7H6Z" fill="#7FE0B4" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="17.5" r="2" fill="#20123F"/><circle cx="20" cy="17.5" r="2" fill="#20123F"/><circle cx="26" cy="17.5" r="2" fill="#20123F"/></symbol>
 </defs></svg>
 
-<script src="sites.js?v=29"></script>
-<script src="site.js?v=29"></script>
-<script src="skin.js?v=29"></script>
+<script src="sites.js?v=30"></script>
+<script src="site.js?v=30"></script>
+<script src="skin.js?v=30"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
 <script src="patcher.js"></script>
 </body>

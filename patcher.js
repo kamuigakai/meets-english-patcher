@@ -7,6 +7,9 @@ const go = document.getElementById("go");
 const ulog = document.getElementById("ulog");
 const uout = document.getElementById("uout");
 const ugo = document.getElementById("ugo");
+const clog = document.getElementById("clog");
+const cout = document.getElementById("cout");
+const cgo = document.getElementById("cgo");
 let py = null;
 
 function say(t) { log.textContent = t; }
@@ -28,6 +31,8 @@ async function boot() {
   go.textContent = "Patch";
   ugo.disabled = false;
   ugo.textContent = "Update, keep my pet";
+  cgo.disabled = false;
+  cgo.textContent = "Check my save";
   say("Ready! Pick your Japanese ROM, then press Patch.");
   pet("ready");
 }
@@ -118,6 +123,61 @@ ugo.onclick = async () => {
   }
   ugo.disabled = false;
 };
+
+// Look for damaged rooms and items in a save, and mend the ticked ones (save_check.py)
+cgo.onclick = async () => {
+  cout.innerHTML = "";
+  const fl = await readFile(document.getElementById("cflash"));
+  if (!fl) { clog.textContent = "Pick your save first."; return; }
+  cgo.disabled = true;
+  clog.textContent = "Checking…";
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    py.FS.writeFile("/work/check.flash", fl.data);
+    const res = py.runPython("web_main.check_save()");
+    const [msg, rows] = res.toJs();
+    res.destroy();
+    clog.textContent = msg;
+    if (rows.length) showDamage(fl.name, rows);
+  } catch (e) {
+    clog.textContent = "Something went wrong:\n" + e;
+  }
+  cgo.disabled = false;
+};
+
+function showDamage(name, rows) {
+  const boxes = rows.map(([id, text, sure]) => {
+    const l = document.createElement("label");
+    l.className = "found";
+    const c = document.createElement("input");
+    c.type = "checkbox";
+    c.value = id;
+    c.checked = sure;
+    l.append(c, " " + text + (sure ? "" : " Not certain: tick it only if you see glitches."));
+    cout.appendChild(l);
+    return c;
+  });
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = "Fix the ticked ones";
+  b.title = "Makes a new file; the one you picked stays as it is";
+  const done = document.createElement("div");
+  b.onclick = () => {
+    done.innerHTML = "";
+    const ids = boxes.filter(c => c.checked).map(c => c.value);
+    if (!ids.length) { clog.textContent = "Tick at least one."; return; }
+    try {
+      py.globals.set("chosen", py.toPy(ids));
+      py.runPython("web_main.mend_save(chosen)");
+      const file = /\.bin$/i.test(name) ? name.replace(/(_fixed)?\.bin$/i, "") + "_fixed.bin" : name;
+      link(py.FS.readFile("/work/mended.flash"), file, "Fixed save, your pet is in it", done);
+      clog.textContent = "Fixed " + ids.length + ". Keep your old file as a backup until you've seen the new one work.";
+    } catch (e) {
+      clog.textContent = "Something went wrong:\n" + e;
+    }
+  };
+  cout.append(b, done);
+}
 
 // Files for the Open Meets app (a ROM it recognises, or a language file). Made on request: they take a while.
 function makeButton(label, name, title, code, path, text) {
