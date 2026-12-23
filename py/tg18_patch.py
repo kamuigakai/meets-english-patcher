@@ -146,8 +146,9 @@ ITEM_FIELD = 20  # bytes: 9 letters + end marker
 
 
 def item_field(rom, a, n):
-    """An item record's name: room up to 20 bytes, all zero after the name."""
-    return 2 * n + 2 <= ITEM_FIELD and all(b == 0 for b in rom[a + 2 * n:a + ITEM_FIELD])
+    """An item record's name (at +0x5E): room up to 20 bytes, all zero after the name. (Elsewhere in a
+    record the same bytes are numbers, e.g. where a basket is held.)"""
+    return rom[a - 0x5E:a - 0x57] == b"TAMAGO\0" and 2 * n + 2 <= ITEM_FIELD and all(b == 0 for b in rom[a + 2 * n:a + ITEM_FIELD])
 
 
 def string_list(rom, refs):
@@ -365,19 +366,22 @@ def main():
 # Meets game running on a Paradise) flashed dark blue bars over every speech bubble, the next item's
 # name over the item still on screen, and a lone name label on a black screen when it woke up. Now the
 # painter hides the text in the lowest colour bits of the picture that is still showing (4 bits a pixel
-# = a number in a small list of this picture's text colours), and the pass that draws the picture takes
-# it out again. The code goes in the space of the old painter (copied to SRAM at start) and the free
-# flash, found by pattern: the same routines in all six versions.
+# = a number in a small list of this picture's palette numbers), and right before the pass that draws the
+# picture the text's pixels get those palette numbers. That pass and the pixel fetch must stay exactly as
+# they are: the Paradise emulators (T18Emu, TamaNest) recognise them by a fingerprint, draw natively and
+# then never show a half-drawn picture; with a changed ROM they fall back to slow drawing. The code goes
+# in the space of the old painter (copied to SRAM at start) and the free flash, found by pattern: the
+# same routines in all six versions.
 TEXT_PAINT = bytes.fromhex("f0b55f4656464d464446f0b485b082468b4602929846")
 
 
-INK_LIST = 0xF8008FEC  # u16 count, 16 x u16 colour: unused gap between the two copied segments (all six)
+INK_LIST = 0xF8008FEC  # u16 count, 16 x u16 palette number: unused gap between the two copied segments (all six)
 
 
 def thumb(code, base):
     """Tiny Thumb assembler: ints are halfwords, strings labels, tuples ('b' | 'beq' ..., label),
     ('bl', label or address), ('ldr', register, value). Literals go at the end."""
-    conds = {"beq": 0, "bhs": 2, "blo": 3, "bmi": 4, "bhi": 8, "bls": 9}
+    conds = {"beq": 0, "bne": 1, "bhs": 2, "blo": 3, "bhi": 8, "bls": 9, "bge": 10, "ble": 13}
     size = lambda c: 0 if isinstance(c, str) else 4 if isinstance(c, tuple) and c[0] == "bl" else 2
     at, pos = {}, base
     for c in code:
@@ -430,81 +434,79 @@ def apply_hidden_text(rom, orig, free, p):
         return free, 0
     fetch = bl_to(paint + 0x50)  # the pixel fetch: (x, y) -> palette number
     end = paint + 0x96           # the painter's own literal (the screen buffer's pointer) follows
-    # in the fetch: text pixels are read back from the buffer
-    back = orig.find(bytes.fromhex("1b04"), fetch, paint)
-    while back >= 0 and not (H(back + 2) >> 8 == 0x4A and H(back + 4) == 0x6812 and H(back + 6) == 0x0BDB
-                             and H(back + 8) == 0x5A98 and H(back + 10) >> 11 == 0x1C):
-        back = orig.find(bytes.fromhex("1b04"), back + 2, paint)
-    # the composer: 'bl fetch' followed by the three palette look-ups; its start; its only call
+    # the composer (y0, y1, x0, x1): 'bl fetch' followed by the three palette look-ups; its start; its only call
     comp = next((o for o in range(end, min(end + 0x200, hi), 2)
                  if bl_to(o) == fetch and H(o + 4) == 0xAB08 and H(o + 6) == 0x8018), -1)
-    if back < 0 or comp < 0 or W(litat(back + 2)) != W(end):
-        return free, 0
     start = next((o for o in range(comp, end, -2) if H(o) == 0xB5F0), -1)
     calls = [o for o in range(lo, hi, 2) if bl_to(o) == start]
     bx_r3 = next((o for o in range(paint - 0x800, end + 0x800, 2) if H(o) == 0x4718), -1)
-    c = comp + 4
-    imm = H(c + 8)                                    # ldrb r2,[r2,#8] (or #4)
-    store = next((o for o in range(comp - 0x60, comp, 2)  # ldr r3,=buffer; ldr r0,[r3]; movs r1,#0x16
-                  if H(o) >> 8 == 0x4B and H(o + 2) == 0x6818 and H(o + 4) == 0x2116), -1)
-    third = litat(c + 0x16)
-    first = W(third) - 0x400 + (imm >> 6 & 31)        # the first of the three palette tables (0x200 apart)
-    if (store < 0 or start < 0 or len(calls) != 1 or bx_r3 < 0 or imm & 0xF83F != 0x7812
-            or H(c + 0x12) != 0x802A or H(c + 0x22) >> 8 != 0x4A):
+    # the fetch starts with 'ldr r3,=layer list; ldrb r4,[r3,#count]': the count, then the 20-byte layers
+    head = next((o for o in range(fetch + 8, fetch + 24, 2) if H(o) >> 8 == 0x4B and H(o + 2) & 0xF83F == 0x781C), -1)
+    if comp < 0 or start < 0 or len(calls) != 1 or bx_r3 < 0 or head < 0:
         return free, 0
+    layers, count = W(litat(head)), H(head + 2) >> 6 & 31
 
-    # free flash: hide(r0 = palette number, or ~colour) at x = r5, y = r4; uses r0-r3, r6
+    # low bits of the pixel in ra -> its palette number in ra (rb = spare, rl = INK_LIST)
+    number = lambda ra, rb, rc, rl: [
+        ra << 3 | rb | 31 << 6, 0x0800 | rb << 3 | rb | 31 << 6,         # blue 0 -> bit 0
+        ra << 3 | rc | 25 << 6, 0x0800 | rc << 3 | rc | 30 << 6, rc << 3 | rc | 1 << 6, 0x4300 | rc << 3 | rb,  # green 0-1 -> 1-2
+        0x0800 | ra << 3 | ra | 11 << 6, ra << 3 | ra | 31 << 6, 0x0800 | ra << 3 | ra | 28 << 6, 0x4300 | ra << 3 | rb,  # red 0 -> 3
+        rb << 3 | rb | 1 << 6, 0x1800 | rl << 6 | rb << 3 | rb, 0x8840 | rb << 3 | ra]  # ldrh ra,[list + 2 * number + 2]
+    # free flash, called by the painter for the pixel x = r5, y = r4, before and after its fetch:
+    # show: text already hidden there gets its palette number back (the fetch may read it: text on text)
+    base = 0x20000000 + free
+    show, _ = thumb([
+        ("ldr", 1, W(end)), 0x6809, 0x01E2, 0x1952, 0x0052, 0x188F,  # r7 = the pixel
+        0x883E, 0x0030, ("ldr", 3, INK_LIST), *number(0, 1, 2, 3), 0x8038, 0x4770], base)  # r6 = as it was
+    # hide: r0 = the text's palette number -> its place in the list, in the low bits of the old picture
     hide, _ = thumb([
-        0x2800, ("bmi", "tagged"),
-        ("ldr", 3, first), 0x181B, 0x7818, 0x08C0, 0x02C0,   # table 1 -> top 5 bits
-        0x2280, 0x0092, 0x189B, 0x7819, 0x0889, 0x0149, 0x4308,  # table 2 -> middle 6
-        0x5C99, 0x08C9, 0x4308, ("b", "have"),               # table 3 -> low 5
-        "tagged", 0x43C0, 0x0400, 0x0C00,                    # mvns r0,r0; as 16 bits
-        "have", ("ldr", 3, INK_LIST), 0x8819, 0x2200,        # r1 = count, r2 = 0
+        0x803E, ("ldr", 3, INK_LIST), 0x8819, 0x2200,        # r1 = count, r2 = 0
         "find", 0x428A, ("bhs", "new"), 0x0056, 0x18F6, 0x8876, 0x4286, ("beq", "got"), 0x3201, ("b", "find"),
         "new", 0x2A10, ("blo", "add"), 0x220F, ("b", "got"),
         "add", 0x0056, 0x18F6, 0x8070, 0x1C51, 0x8019,       # list[r2] = r0; count = r2 + 1
         "got", 0x2001, 0x4010, 0x2106, 0x4011, 0x0109, 0x4308,  # bit 0 -> blue 0, bits 1-2 -> green 0-1
         0x2108, 0x400A, 0x0212, 0x4310,                      # bit 3 -> red 0
-        ("ldr", 1, W(end)), 0x6809, 0x01E2, 0x1952, 0x0052, 0x1851,  # r1 = the pixel
-        0x880B, ("ldr", 2, 0x861), 0x4393, 0x4303, 0x800B, 0x4770], 0x20000000 + free)
+        0x883B, ("ldr", 2, 0x861), 0x4393, 0x4303, 0x803B, 0x4770], base + len(show))
+    # unhide: before the picture is drawn, the box around the text layers (flag bit 12), inside the part
+    # that is drawn ([sp] = y0, y1, x0, x1): every pixel gets its palette number, as the old painter left it
+    unhide, _ = thumb([
+        ("ldr", 0, INK_LIST), 0x8800, 0x2800, ("beq", "out"),
+        ("ldr", 4, layers), 0x7800 | count << 6 | 4 << 3 | 5, 0x3400 | count + 4,  # r5 = layers, r4 = the first
+        0x2080, 0x2100, 0x2280, 0x2300,                      # r0-r1 = x from, to; r2-r3 = y from, to
+        "layer", 0x2D00, ("beq", "box"), 0x89E6, 0x0B76, ("blo", "next"),
+        0x2604, 0x5FA6, 0x4286, ("bge", "a"), 0x0030, "a", 0x7A27, 0x19F6, 0x428E, ("ble", "b"), 0x0031,
+        "b", 0x2606, 0x5FA6, 0x4296, ("bge", "c"), 0x0032, "c", 0x7A67, 0x19F6, 0x429E, ("ble", "next"), 0x0033,
+        "next", 0x3414, 0x3D01, ("b", "layer"),
+        "box", 0x9E02, 0x42B0, ("bge", "d"), 0x0030, "d", 0x9E03, 0x3601, 0x42B1, ("ble", "e"), 0x0031,
+        "e", 0x9E00, 0x42B2, ("bge", "f"), 0x0032, "f", 0x9E01, 0x3601, 0x42B3, ("ble", "g"), 0x0033,
+        "g", 0x1A09, ("ble", "out"), 0x1A9B, ("ble", "out"),  # r1 = width, r3 = rows
+        ("ldr", 4, W(end)), 0x6824, 0x01D2, 0x1812, 0x0052, 0x18A4, ("ldr", 0, INK_LIST),  # r4 = first pixel
+        "row", 0x000D, "pixel", 0x8826, *number(6, 7, 2, 0), 0x8026, 0x3402, 0x3D01, ("bne", "pixel"),
+        0x25FF, 0x3501, 0x004A, 0x1AAD, 0x1964, 0x3B01, ("bne", "row"),  # next row: 256 - 2 * width on
+        "out", 0x4770], base + len(show) + len(hide))
     # SRAM: painter(r0 = y0, r1 = y1, r2 = x0, r3 = x1), clipped at the screen edges
     code, at = thumb([
         0xB5FF, 0x0004,                                      # push {r0-r7,lr}; movs r4,r0
         "yloop", 0x9801, 0x4284, ("bhi", "done"), 0x9D02,
         0x2D7F, ("bls", "xloop"), 0x2500,                    # starts left of the screen: from x = 0
         "xloop", 0x9803, 0x4285, ("bhi", "nexty"), 0x2D7F, ("bhi", "nexty"),
-        0x0028, 0x0021, ("bl", ram(fetch)), ("ldr", 3, 0x20000000 + free + 1), ("bl", ram(bx_r3)), 0x3501, ("b", "xloop"),
+        ("ldr", 3, base + 1), ("bl", ram(bx_r3)), 0x0028, 0x0021, ("bl", ram(fetch)),
+        ("ldr", 3, base + len(show) + 1), ("bl", ram(bx_r3)), 0x3501, ("b", "xloop"),
         "nexty", 0x3401, ("b", "yloop"),
         "done", 0xB004, 0xBCF0, 0xBC01, 0x4700,              # add sp,#16; pop {r4-r7}; pop {r0}; bx r0
-        # the fetch's read-back: r2 = buffer, r3 = pixel number << 16 -> r0 = ~colour ("already a colour")
-        "back", 0x0BDB, 0x5AD3, 0x07D8, 0x0FC0, 0x0659, 0x0F89, 0x0049, 0x4308, 0x0ADB, 0x07DB, 0x0F1B, 0x4318,
-        ("ldr", 2, INK_LIST), 0x0040, 0x1880, 0x8840, 0x43C0, 0x4770,
-        # draw the picture, then empty the list
-        "draw", 0xB510, ("bl", ram(start)), ("ldr", 0, INK_LIST), 0x2100, 0x8001, 0xBC10, 0xBC01, 0x4700,
-        # the composer's "already a colour" case: put it in the low part, zero the other two, store
-        "keep", 0x43C0, 0x8020, 0x2000, 0x8028, 0x8030, ("b", ram(store))], ram(paint))
+        # the call of the composer: the text's palette numbers, the picture, then empty the list
+        "draw", 0xB5FF, ("ldr", 3, base + len(show) + len(hide) + 1), ("bl", ram(bx_r3)),
+        0x9800, 0x9901, 0x9A02, 0x9B03, ("bl", ram(start)),
+        ("ldr", 0, INK_LIST), 0x2100, 0x8001, ("b", "done")], ram(paint))
     assert paint + len(code) <= end, len(code)
-    if free + len(hide) > p["free"][1]:
+    stubs = show + hide + unhide
+    if free + len(stubs) > p["free"][1]:
         sys.exit("out of free space")
-    rom[free:free + len(hide)] = hide
+    rom[free:free + len(stubs)] = stubs
     rom[paint:paint + len(code)] = code
-
-    def bl(o, to):
-        d = to - ram(o) - 4
-        struct.pack_into("<2H", rom, o, 0xF000 | (d >> 12) & 0x7FF, 0xF800 | (d >> 1) & 0x7FF)
-
-    exit_to = back + 10 + 4 + ((H(back + 10) & 0x3FF) - (H(back + 10) & 0x400)) * 2
-    bl(back + 6, at["back"])
-    struct.pack_into("<H", rom, back + 10, 0xE000 | ((exit_to - back - 14) >> 1) & 0x7FF)
-    bl(calls[0], at["draw"])
-    d = (at["keep"] - ram(c) - 2 - 4) >> 1
-    assert -128 <= d < 0
-    new = [0x2800, 0xD400 | d & 0xFF, 0xAB08, 0x8018,
-           0x4652, 0x1812, imm, 0x8032, 0x464A, 0x1812, imm, 0x802A, 0x4A00, 0x1812, imm, 0x8022, 0x0003]
-    new[12] |= (third - (((ram(c) + 24 + 4) & ~3) - dst + lo)) >> 2
-    struct.pack_into("<17H", rom, c, *new)
-    return (free + len(hide) + 3) & ~3, 1
+    d = at["draw"] - ram(calls[0]) - 4
+    struct.pack_into("<2H", rom, calls[0], 0xF000 | (d >> 12) & 0x7FF, 0xF800 | (d >> 1) & 0x7FF)
+    return (free + len(stubs) + 3) & ~3, 1
 
 
 # The trampoline game's thought bubble (72x50, 4 bpp, 9 colours; in that game's own data, not covered by
@@ -763,9 +765,28 @@ def apply_family_copy(rom, orig, refs_of):
     """Family photo, 2nd line: the game copies the caption word with 11 bytes (5 letters + end byte)
     over the name buffer (18 bytes zeroed). 'FAMILY' needs 14: the inline copy (ldm/stm 8,
     ldrh/strh 2, ldrb/strb 1) becomes ldm/stm 8, ldr/str 4, ldrh/strh 2 (same 12 bytes of code;
-    the ldr needs the string 4-aligned: the moved strings are). Found at 'ldr r3,=<that word>'."""
+    the ldr needs the string 4-aligned: the moved strings are). Found at 'ldr r3,=<that word>'.
+    The name line above it: 8 letters + TCHI fill the 24-byte buffer at the top of the stack frame, so the
+    end mark fell on a saved register and what followed counted as two more letters (title too far left).
+    The frame gets 8 bytes more, the whole buffer is cleared and the end mark is copied whole (10 bytes)."""
     old, new = (bytes.fromhex(h) for h in FAMILY_COPY)
     n = 0
+    H = lambda o: struct.unpack_from("<H", orig, o)[0]
+
+    def frame(at):
+        sub = next(o for o in range(at, at - 0x400, -2) if H(o) >> 7 == 0x161)      # sub sp,#n
+        end = next(o for o in range(at, at + 0x400, 2) if H(o) >> 8 == 0xBD or H(o) & 0xFF87 == 0x4700)  # return
+        size = (H(sub) & 0x7F) * 4
+        adds = [o for o in range(sub, end, 2) if H(o) == 0xB000 | size // 4]        # add sp,#n
+        top = max((H(o) & 0xFF) * 4 for o in range(sub, end, 2) if H(o) >> 11 in (0x12, 0x13, 0x15))  # uses of the frame
+        copy = [o for o in range(sub, at, 2) if H(o) == 0x2205 and rom[o] == 9]     # the suffix: movs r2,#9
+        zero = [o for o in range(sub, at, 2) if orig[o:o + 6] == b"\x12\x22\x00\x21\x05\xa8"]  # clears 18 bytes of it
+        if size == 0x2C and top == 0x14 and len(adds) == len(copy) == len(zero) == 1:
+            rom[zero[0]] = 0x20
+            for o in [sub] + adds:
+                rom[o] += 2
+            rom[copy[0]] = 10
+
     for a, t, c in strings(orig, 0x100000, 0x1E0000):
         if jp_key(t) != FAMILY_KEY:
             continue
@@ -777,6 +798,7 @@ def apply_family_copy(rom, orig, refs_of):
                 if h >> 8 == 0x4B and ((i + 4) & ~3) + (h & 0xFF) * 4 == lit and orig[i + 2:i + 2 + len(old)] == old:
                     rom[i + 2:i + 2 + len(new)] = new
                     n += 1
+                    frame(i)
     return n
 
 
